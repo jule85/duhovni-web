@@ -26,7 +26,10 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    transition: background 0.8s ease;
   }
+
+  /* Ambientalna liturgijska aura */
   .aura {
     position: fixed;
     top: 50%;
@@ -42,11 +45,46 @@
     pointer-events: none;
     z-index: 0;
     animation: breathe 9s ease-in-out infinite;
+    transition: opacity 0.8s ease;
   }
   @keyframes breathe {
     0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.14; }
     50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.24; }
   }
+
+  /* Vodič za disanje (vidljiv samo u načinu Sabranosti) */
+  .breath-guide {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    animation: fadeIn 0.8s ease forwards;
+  }
+  .breath-ring {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 20px var(--accent);
+    animation: breathCycle 12s ease-in-out infinite;
+  }
+  .breath-label {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  @keyframes breathCycle {
+    0%, 100% { transform: scale(0.65); opacity: 0.45; }
+    33% { transform: scale(1.25); opacity: 1; }
+    66% { transform: scale(1.25); opacity: 0.9; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   header {
     position: relative;
     z-index: 10;
@@ -54,17 +92,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 28px;
-    transition: opacity 0.5s ease;
-  }
-  body.focus-active header,
-  body.focus-active .step-dots {
-    opacity: 0.12;
-    pointer-events: none;
-  }
-  body.focus-active:hover header,
-  body.focus-active:hover .step-dots {
-    opacity: 0.85;
-    pointer-events: auto;
+    transition: all 0.5s ease;
   }
   .liturgy-badge {
     font-size: 12px;
@@ -74,6 +102,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    transition: opacity 0.4s ease;
   }
   .liturgy-dot {
     width: 8px;
@@ -99,6 +128,55 @@
     border-color: rgba(255,255,255,0.25);
     background: rgba(39, 39, 42, 0.8);
   }
+
+  /* STANJE DUBOKE SABRANOSTI (FOCUS MODE) */
+  body.focus-active {
+    background: #040405;
+  }
+  body.focus-active .aura {
+    opacity: 0.28;
+    animation-duration: 12s;
+  }
+  body.focus-active .liturgy-badge,
+  body.focus-active select,
+  body.focus-active footer {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+  }
+  body.focus-active .breath-guide {
+    display: flex;
+  }
+  body.focus-active main {
+    max-width: 780px;
+  }
+  body.focus-active .content-body {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 12px 0;
+    font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+    line-height: 2;
+    text-align: center;
+  }
+  body.focus-active .eyebrow,
+  body.focus-active h1,
+  body.focus-active .subtitle {
+    text-align: center;
+  }
+  body.focus-active .question-item {
+    border-left: none;
+    padding-left: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  body.focus-active #focusBtn {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(255,255,255,0.04);
+  }
+
   main {
     position: relative;
     z-index: 5;
@@ -108,8 +186,10 @@
     padding: 20px 24px;
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    transition: max-width 0.5s ease;
   }
   .slide {
     display: none;
@@ -153,6 +233,7 @@
     padding: 32px;
     border-radius: 24px;
     box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    transition: all 0.5s ease;
   }
   .prayer-style {
     font-family: 'Cormorant Garamond', serif;
@@ -180,6 +261,7 @@
     flex-direction: column;
     align-items: center;
     gap: 16px;
+    transition: all 0.5s ease;
   }
   .nav-bar { display: flex; align-items: center; gap: 16px; }
   .nav-btn {
@@ -199,7 +281,7 @@
     border-color: var(--text);
   }
   .nav-btn:hover { transform: translateY(-2px); }
-  .step-dots { display: flex; gap: 8px; transition: opacity 0.4s ease; }
+  .step-dots { display: flex; gap: 8px; }
   .dot {
     width: 28px;
     height: 3px;
@@ -220,7 +302,7 @@
   <header>
     <div class="liturgy-badge">
       <span class="liturgy-dot"></span>
-      <span>Vrijeme kroz godinu · 28. 11. 2026.</span>
+      <span>Vrijeme kroz godinu (Subota 34. tjedna) · 28. 11. 2026.</span>
     </div>
     <div class="controls">
       <button class="btn-pill" onclick="toggleFocus()" id="focusBtn">◉ Sabranost</button>
@@ -232,25 +314,30 @@
   </header>
 
   <main>
+    <div class="breath-guide" id="breathGuide">
+      <div class="breath-ring"></div>
+      <div class="breath-label" id="breathText">Udahni polako</div>
+    </div>
+
     <section class="slide active">
       <div class="eyebrow">01 · Svetac dana</div>
       <h1>Sveta Katarina Labouré</h1>
-      <div class="subtitle">Djevica i redovnica (1806. – 1876.)</div>
-      <div class="content-body">Sveta Katarina Labouré rođena je u Francuskoj u jednostavnoj seljačkoj obitelji. Rano je ostala bez majke, a njezino je utočište i utjeha postala Presveta Djevica Marija. Ušla je u družbu Kćeri kršćanske ljubavi sv. Vinka Paulskoga, služeći s dubokom poniznošću i predanjem starcima i bolesnicima. Godine 1830. u kapeli u Parizu doživjela je ukazanja Majke Božje, koja joj je povjerila zadatak izrade Čudotvorne medaljice s natpisom: „O Marijo, bez grijeha začeta, moli za nas koji se tebi utječemo!“ Iako su se po toj medaljici počela događati nebrojena čudesa, ozdravljenja i obraćenja, Katarina je punih četrdeset i šest godina, sve do svoje smrti, ostala u potpunoj skrovitosti. Nitko osim njezina ispovjednika nije znao da je upravo ona bila povlaštena vidjelica. Njezin život svjedoči da je istinska svetost u jednostavnom, tihom i vjernom vršenju Božje volje bez traženja ljudske slave.</div>
+      <div class="subtitle">Redovnica i djevica (1806. – 1876.)</div>
+      <div class="content-body">Sveta Katarina Labouré, francuska kći kršćanske ljubavi sv. Vinka Paulskoga, u povijest Crkve ušla je kao tiha i ponizna posrednica Bezgrješnoga Začeća. Kao mlada novakinja u Parizu, 1830. godine imala je milost viđenja Blažene Djevice Marije koja joj je povjerila poslanje kovanja Čudotvorne medaljice. Preko te jednostavne medalje nebrojeni su ljudi zadobili obraćenje, utjehu i tjelesno ozdravljenje. Ipak, ono što Katarinu čini uistinu svetom nije bila samo izvanrednost ukazanja, već njezina nevjerojatna skromnost. Četrdeset i šest godina nakon ukazanja, sve do svoje smrti, živjela je u potpunoj skrovitosti, služeći starcima i bolesnicima u pariškom ubožnici. Nitko od njezinih susestara nije slutio da je upravo ona bila povjerenica Majke Božje. Njezin nam život svjedoči da su najveća djela Božja obavijena velom tišine, a prava veličina duše leži u vjernom i radosnom služenju braći u svakodnevnim, neuglednim dužnostima.</div>
     </section>
 
     <section class="slide">
       <div class="eyebrow">02 · Molitva dana</div>
       <h1>Tišina srca</h1>
       <div class="subtitle">Udahni polako prije nego što izgovoriš riječi</div>
-      <div class="content-body prayer-style">Gospodine Bože, stvoritelju i dovršitelju svega stvorenoga, na završetku ove liturgijske godine stojim pred tobom sa srcem punim strahopoštovanja. Molim te, po zagovoru svete Katarine Labouré, daruj mi milost čista i ponizna srca koje ne traži pljesak svijeta, nego samo tvoju svetu volju. Očisti moje misli od svake oholosti i tjeskobe pred neizvjesnom budućnošću. Pomozi mi da u tišini svakodnevnih dužnosti prepoznam tvoju tihu prisutnost i majčinsku blizinu Bezgrešne Djevice Marije. Nauči me osluškivati poticaje tvoga Duha i nesebično služiti onima koji trpe u skrovitosti. Neka moj život postane blaga svjetlost koja nenametljivo upućuje na tvoje kraljevstvo mira, ljubavi i vječne nade. Amen.</div>
+      <div class="content-body prayer-style">Gospodine Isuse Kriste, koji si poniznima i malenima objavio tajne svoga Kraljevstva, zahvaljujem Ti na primjeru svete Katarine Labouré. Molim Te, očisti moje srce od svake taštine, želje za ljudskim priznanjem i potrebe da budem u središtu pozornosti. Daj mi milost da poput Marije znam pohranjivati Tvoja djela u svome srcu i nesebično služiti onima koji su najpotrebniji Tvoje ljubavi. Na ovom prijelazu u novu liturgijsku godinu, izlij na mene svoga Svetog Duha da budem spreman za Tvoj dolazak. Neka me zagovor Bezgrješne Djevice vodi putem jednostavnosti, vjernosti i predanosti Tvojoj svetoj volji, kako bih u skrovitosti svakodnevice donosio mir i svjetlo onima koje susrećem. Koji živiš i kraljuješ u vijeke vjekova. Amen.</div>
     </section>
 
     <section class="slide">
       <div class="eyebrow">03 · Razmatranje</div>
       <h1>Riječ za današnji korak</h1>
       <div class="subtitle">Što ti Bog danas želi progovoriti kroz svakodnevicu</div>
-      <div class="content-body">Danas je posljednji dan liturgijske godine. Crkva nas poziva na zastajanje pred otajstvom vremena koje neumitno prolazi, ali i koje u sebi nosi sjeme vječnosti. Evanđelje dana opominje nas: „Pazite na se da vam srca ne otežaju u proždrljivosti, pijanstvu i u životnim brigama.“ Ljudsko srce ima sklonost postati tromo, zatrpano bukom svakodnevice, brigama o onome što tek dolazi ili žaljenjem za onim što je prošlo. No kršćanska budnost nije grčeviti strah, nego radosno i budno iščekivanje Ljubljenoga. Sveta Katarina Labouré provela je desetljeća njegujući bolesnike bez ikakve potrebe da dokazuje vlastitu posebnost. Njezina nutrina bila je ukorijenjena u Bogu, slobodna od težine svijeta. Kako danas izgleda tvoja duhovna budnost? Dopuštaš li brigama da uguše tvoju radost i nadu? Sutra započinje Došašće, sveto vrijeme milosti. Iskoristi ovaj današnji dan da napraviš tihi duhovni rez, otpustiš nepotrebne terete i pripremiš svoje srce za novi početak s Gospodinom.</div>
+      <div class="content-body">Danas se nalazimo na samom pragu nove liturgijske godine; danas završava još jedno razdoblje Božje milosti u vremenu kroz godinu. Evanđeoski pozivi proteklih dana neumorno su nas poticali na budnost i sabranost pred vječnošću. Sveta Katarina Labouré daje nam ključ kako živjeti tu budnost: kroz skrovitost i vjernost u malome. Živimo u svijetu koji vapi za samopromocijom, bukom i lažnim sjajem, gdje se vrijednost čovjeka često mjeri vidljivošću i odobravanjem drugih. Katarina je, naprotiv, nosila neizmjernu tajnu susreta s Nebom, ali ju je pretočila u tihu brigu za starije i nemoćne. Nije tražila da njezino ime bude upisano na medaljici, već je dopustila da njezina djela govore o Kristu. Razmislimo danas o plodovima protekle godine: jesmo li gradili svoje kraljevstvo ili Božje? Pozvani smo ući u nadolazeće Došašće oslobođeni potrebe da se dokazujemo svijetu. Prava se duhovna snaga ne rađa na pozornicama, nego u tihoj molitvi i nesebičnom darivanju bližnjima bez traženja nagrade.</div>
     </section>
 
     <section class="slide">
@@ -258,7 +345,7 @@
       <h1>Pogled u nutrinu</h1>
       <div class="subtitle">Zastani na trenutak uz svako pitanje</div>
       <div class="content-body">
-        <ul class="question-list"><li class="question-item">Je li moje srce danas bilo preopterećeno brigama, strahovima ili tjeskobom umjesto pouzdanja u Božju providnost?</li><li class="question-item">Jesam li u svojim djelima tražio vlastito priznanje i pohvalu ljudi ili sam djelovao u skrovitosti i poniznosti pred Bogom?</li><li class="question-item">Jesam li propustio prepoznati Krista u bližnjemu koji je trebao moju pažnju, strpljenje ili blagu riječ?</li></ul>
+        <ul class="question-list"><li class="question-item">Jesam li proteklih dana tražio pohvale i priznanja drugih za dobro koje sam učinio, umjesto da slavu prepustim Bogu?</li><li class="question-item">Kako sam iskoristio milosno vrijeme ove liturgijske godine koja završava – jesam li rastao u ljubavi i strpljivosti prema bližnjima?</li><li class="question-item">Nalazim li svakoga dana trenutke svete tišine za susret s Gospodinom ili dopuštam da me buka i žurba odvuku od Njegove prisutnosti?</li></ul>
       </div>
     </section>
 
@@ -266,14 +353,14 @@
       <div class="eyebrow">05 · Zahvala dana</div>
       <h1>Dar koji često ne primijetimo</h1>
       <div class="subtitle">Prepoznaj milost današnjeg trenutka</div>
-      <div class="content-body">Zahvali danas Gospodinu za cijelu proteklu liturgijsku godinu: za sve primljene sakramente, skrivene milosti, pa čak i za kušnje kroz koje te vodila Njegova ruka. Zahvali Mu na daru vremena koje ti daruje za obraćenje, na Marijinu majčinskom zagovoru te na obećanju da te nikada neće ostaviti sama u životnim olujama. Neka tvoje srce zakuca u ritmu iskrene zahvalnosti za Njegovu vjernost.</div>
+      <div class="content-body">Gospodine, na završetku ove liturgijske godine zahvaljujem Ti za svaki dah, svaki primljeni sakrament i svaku skrivenu milost kojom si me obasipao. Hvala Ti za trenutke kušnje u kojima si me jačao i za radosti kojima si me krijepio. Hvala Ti za Marijinu majčinsku zaštitu i zagovor svetaca. Predajem Ti sve svoje propuste i zahvaljujem što me Tvoje milosrđe neumorno čeka i obnavlja svakoga novog jutra.</div>
     </section>
 
     <section class="slide">
       <div class="eyebrow">06 · Krepost dana</div>
       <h1>Skrovitost</h1>
       <div class="subtitle">Praktični izazov za današnji dan</div>
-      <div class="content-body">Danas učini barem jedno dobro djelo u potpunoj tajnosti, tako da nitko osim Boga ne sazna za njega. To može biti pospremanje zajedničkog prostora bez prigovora, uplata anonimnog priloga potrebitome ili molitva za osobu s kojom se teško slažeš. Svjesno se odreci potrebe da bilo kome spomeneš to djelo ili tražiš pohvalu. Vježbaj radost u spoznaji da Otac tvoj, koji vidi u skrovitosti, sve zna i ljubi tvoju tihu vjernost.</div>
+      <div class="content-body">Danas svjesno učini barem jedno konkretno dobro djelo u potpunoj tajnosti, tako da nitko osim Gospodina ne sazna za njega. To može biti pospremanje zajedničkog prostora u domu ili na poslu bez ijedne riječi prigovora, anonimni novčani dar nekome u potrebi ili skrivena žarka molitva za osobu s kojom se teško slažeš. Kada tijekom dana osjetiš unutarnji poriv da to nekome ispričaš kako bi dobio priznanje, zastani i prikaži taj osjećaj Bogu kao tihu žrtvu čiste ljubavi.</div>
     </section>
   </main>
 
@@ -289,7 +376,9 @@
     const slides = document.querySelectorAll('.slide');
     const dotsContainer = document.getElementById('dots');
     const nextBtn = document.getElementById('nextBtn');
+    const breathText = document.getElementById('breathText');
     let current = 0;
+    let breathTimer = null;
 
     slides.forEach((_, idx) => {
       const d = document.createElement('div');
@@ -309,16 +398,33 @@
 
     function changeSlide(dir) { goToSlide(current + dir); }
 
+    function startBreathCycle() {
+      const faze = ['Udahni polako...', 'Zadrži tišinu...', 'Izdahni mirno...'];
+      let korak = 0;
+      breathText.textContent = faze[0];
+      breathTimer = setInterval(() => {
+        korak = (korak + 1) % faze.length;
+        breathText.textContent = faze[korak];
+      }, 4000);
+    }
+
     function toggleFocus() {
-      document.body.classList.toggle('focus-active');
+      const active = document.body.classList.toggle('focus-active');
       const btn = document.getElementById('focusBtn');
-      btn.textContent = document.body.classList.contains('focus-active') ? '✕ Izađi iz sabranosti' : '◉ Sabranost';
+      if (active) {
+        btn.textContent = '✕ Izađi iz sabranosti';
+        startBreathCycle();
+      } else {
+        btn.textContent = '◉ Sabranost';
+        clearInterval(breathTimer);
+      }
     }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') changeSlide(1);
       if (e.key === 'ArrowLeft') changeSlide(-1);
       if (e.key.toLowerCase() === 'f') toggleFocus();
+      if (e.key === 'Escape' && document.body.classList.contains('focus-active')) toggleFocus();
     });
   </script>
 </body>

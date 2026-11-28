@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="datum" content="2026-11-28">
+    <title>Duhovni kompas | 28. studenoga 2026.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f9f6f0;
+            --bg-card: #ffffff;
+            --bg-card-soft: #f4eee2;
+            --text-main: #241c15;
+            --text-muted: #5e5246;
+            --primary-umber: #4a2f1b;
+            --primary-burgundy: #6e1c24;
+            --accent-gold: #b38734;
+            --accent-gold-light: #e8d7a7;
+            --border-soft: #e5dac8;
+            --shadow-subtle: 0 10px 30px rgba(42, 28, 17, 0.06);
+            --shadow-hover: 0 18px 40px rgba(42, 28, 17, 0.12);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.7;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(179, 135, 52, 0.07) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(110, 28, 36, 0.05) 0px, transparent 50%);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* HEADER & TOP SPACING FOR ARCHIVE BUTTON */
+        header {
+            padding-top: 6.5rem; /* Siguran razmak od plutajućeg gumba u gornjem kutu */
+            padding-bottom: 3.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .liturgical-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary-burgundy), #4e1319);
+            color: #fff;
+            padding: 7px 20px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(110, 28, 36, 0.25);
+            margin-bottom: 1.4rem;
+        }
+
+        .liturgical-badge::before {
+            content: "✦";
+            color: var(--accent-gold-light);
+            font-size: 0.9rem;
+        }
+
+        .date-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.2rem, 5vw, 3.4rem);
+            font-weight: 700;
+            color: var(--primary-umber);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 0.6rem;
+        }
+
+        .date-subtitle {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .ornamental-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 2rem auto 0;
+            max-width: 280px;
+        }
+
+        .ornamental-divider span {
+            height: 1px;
+            flex: 1;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+        }
+
+        .ornamental-divider svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--accent-gold);
+        }
+
+        /* MAIN GRID LAYOUT */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 28px;
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-subtle);
+            padding: 32px;
+            position: relative;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-tag {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.45rem;
+            color: var(--primary-umber);
+            margin-bottom: 18px;
+            line-height: 1.35;
+        }
+
+        /* 1. SVETAC DANA (Full-width prominence) */
+        .card-saint {
+            grid-column: span 12;
+            background: linear-gradient(135deg, #ffffff 65%, var(--bg-card-soft) 100%);
+            border-left: 5px solid var(--accent-gold);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 860px) {
+            .card-saint {
+                grid-template-columns: 1.3fr 0.9fr;
+                gap: 40px;
+                align-items: center;
+            }
+        }
+
+        .saint-body p {
+            margin-bottom: 14px;
+            color: var(--text-muted);
+            font-size: 1.02rem;
+            line-height: 1.75;
+        }
+
+        .saint-message-box {
+            background: #fff;
+            padding: 24px 26px;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--accent-gold);
+            position: relative;
+        }
+
+        .saint-message-box h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            color: var(--primary-burgundy);
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .saint-message-box p {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: var(--primary-umber);
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* 2. MOLITVA DANA (Deep sacred focal point) */
+        .card-prayer {
+            grid-column: span 12;
+            background: linear-gradient(135deg, #321c10 0%, #1a0f08 100%);
+            color: #f7f3ec;
+            border-color: #4a3424;
+            padding: 44px 38px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-prayer::before {
+            content: "✝";
+            position: absolute;
+            font-size: 15rem;
+            color: rgba(255, 255, 255, 0.02);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            font-family: serif;
+        }
+
+        .card-prayer .card-tag {
+            color: var(--accent-gold-light);
+        }
+
+        .card-prayer .card-title {
+            color: #ffffff;
+            font-size: 1.8rem;
+            margin-bottom: 22px;
+        }
+
+        .prayer-text {
+            font-family: 'Lora', serif;
+            font-size: 1.15rem;
+            line-height: 1.85;
+            max-width: 820px;
+            margin: 0 auto;
+            color: #eae1d3;
+            font-style: italic;
+        }
+
+        .prayer-amen {
+            display: inline-block;
+            margin-top: 24px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: var(--accent-gold);
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+        }
+
+        /* 3. RAZMATRANJE DANA (Prominent side card) */
+        .card-reflection {
+            grid-column: span 12;
+        }
+
+        @media (min-width: 900px) {
+            .card-reflection {
+                grid-column: span 7;
+            }
+        }
+
+        .reflection-content {
+            font-family: 'Lora', serif;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        /* 4. ISPIT SAVJESTI (Side card) */
+        .card-conscience {
+            grid-column: span 12;
+            background: #fbf9f5;
+        }
+
+        @media (min-width: 900px) {
+            .card-conscience {
+                grid-column: span 5;
+            }
+        }
+
+        .questions-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .questions-list li {
+            position: relative;
+            padding-left: 32px;
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .questions-list li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--primary-burgundy);
+            font-size: 0.9rem;
+        }
+
+        /* 5. ZAHVALA & 6. KREPOST */
+        .card-gratitude {
+            grid-column: span 12;
+        }
+
+        .card-virtue {
+            grid-column: span 12;
+        }
+
+        @media (min-width: 768px) {
+            .card-gratitude {
+                grid-column: span 6;
+            }
+            .card-virtue {
+                grid-column: span 6;
+            }
+        }
+
+        .gratitude-body {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .virtue-highlight {
+            display: inline-block;
+            background: var(--bg-card-soft);
+            color: var(--primary-umber);
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .challenge-box {
+            background: #f9f5ed;
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            margin-top: 14px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .challenge-box strong {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: var(--primary-burgundy);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .challenge-box p {
+            font-size: 0.94rem;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* FOOTER */
+        footer {
+            margin-top: 4.5rem;
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-soft);
+            padding-top: 28px;
+        }
+
+        footer p {
+            font-family: 'Lora', serif;
+            font-style: italic;
+        }
+
+        /* RESPONSIVE PADDING FIXES */
+        @media (max-width: 600px) {
+            header {
+                padding-top: 5rem;
+            }
+            .card {
+                padding: 24px 20px;
+            }
+            .card-prayer {
+                padding: 32px 20px;
+            }
+            .date-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div style="position: fixed; top: 16px; right: 16px; z-index: 9999; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); padding: 8px 14px; border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.1); font-family: sans-serif; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+  <span>📅</span>
+  <select onchange="if(this.value) window.location.href=this.value;" style="border: none; background: transparent; font-weight: 600; color: #222; cursor: pointer; outline: none;">
+    <option value="/index.html" selected>Danas (28. 11. 2026.)</option>
+
+  </select>
+</div>
+
+
+    <div class="container">
+        <!-- HEADER: S dostatnim odmakom za plutajući gumb arhive -->
+        <header>
+            <div class="liturgical-badge">
+                Subota 34. tjedna kroz godinu • Završetak liturgijske godine
+            </div>
+            <h1 class="date-title">28. Studenoga 2026.</h1>
+            <p class="date-subtitle">Uoči svetoga vremena Došašća i praga novoga hoda s Kristom</p>
+            <div class="ornamental-divider">
+                <span></span>
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                <span></span>
+            </div>
+        </header>
+
+        <!-- GLAVNI SADRŽAJ -->
+        <main class="content-grid">
+
+            <!-- 1. SVETAC DANA -->
+            <section class="card card-saint">
+                <div class="saint-body">
+                    <span class="card-tag">1. Svetac dana</span>
+                    <h2 class="card-title">Sveti Jakov Markijski (1393. – 1476.)</h2>
+                    <p>
+                        Danas slavimo svetog Jakova Markijskog, jednog od najistaknutijih franjevačkih propovjednika 15. stoljeća, subrata i suborca svetog Ivana Kapistrana i svetog Bernardina Sienskog. Doktor svjetovnoga prava, Jakov se odrekao karijere i bogatstva kako bi u siromaštvu svjedočio Evanđelje. 
+                    </p>
+                    <p>
+                        Propovijedao je neumorno diljem Europe — od Italije i Češke do Bosne i Ugarske — mirio zavađene gradove, branio čistoću vjere te se žarko borio protiv lihvarstva utemeljujući zalagaonice za pomoć siromasima. Njegov je život bio obilježen strogom pokorom, cjelonoćnim klanjanjem pred Presvetim Oltarskim Sakramentom i vatrenom ljubavlju prema Presvetom Imenu Isusovu. Preminuo je u Napulju 28. studenoga 1476. godine.
+                    </p>
+                </div>
+                <div class="saint-message-box">
+                    <h4>Poruka svetog Jakova</h4>
+                    <p>
+                        „Riječ Božja nije riječ koja uspavljuje, nego mač koji odvaja dušu od grijeha. Ne traži mir sa svijetom, već mir Božji koji dolazi iz poslušnosti Istini i istinskog praštanja bližnjemu.“
+                    </p>
+                </div>
+            </section>
+
+            <!-- 2. MOLITVA DANA -->
+            <section class="card card-prayer">
+                <span class="card-tag">2. Molitva dana</span>
+                <h2 class="card-title">Molitva na pragu Došašća</h2>
+                <div class="prayer-text">
+                    Gospodine Isuse Kriste, Kralju vjekova i Gospodaru moga života,<br>
+                    dok ovaj dan privodi kraju još jednu crkvenu godinu, klanjam se Tvojoj neizmjernoj vjernosti. Poput svetog Jakova Markijskog, raspali u mome srcu neumorni oganj Tvoje riječi, da me duh ovoga svijeta ne uspava u mlakosti.<br><br>
+                    Očisti moj pogled, utihni moje tjeskobe i otvori moje ruke za brata čovjeka. Dok iščekujem sveto vrijeme Došašća, pripremi moje srce da bude skromna, ali topla špilja u kojoj ćeš se Ti iznova roditi. Budi Ti moja jedina utjeha, moj Mir i moje spasenje.<br>
+                    <span class="prayer-amen">Amen.</span>
+                </div>
+            </section>
+
+            <!-- 3. RAZMATRANJE DANA -->
+            <section class="card card-reflection">
+                <span class="card-tag">3. Razmatranje dana</span>
+                <h2 class="card-title">Posljednji korak prije Novoga Početka</h2>
+                <div class="reflection-content">
+                    <p>
+                        Danas se nalazimo na svetom razmeđu. Ova subota zatvara cjelokupnu liturgijsku godinu; sutrašnjom prvom nedjeljom Došašća započinje novi ciklus milosti. Svaki svršetak u kršćanstvu nije točka na prazninu, već tihi prag nade. Vrijeme kroz koje smo prošli nosilo je i križeve i nezaslužene radosti, no kroz sve dane jedno je ostalo postojano — Božja prisutnost.
+                    </p>
+                    <p>
+                        Sveti Jakov Markijski shvatio je da se vrijeme ne smije tratiti u ravnodušnosti. Znao je da je svaki ljudski dan dragocjena prilika za vječnost. Jesmo li dopustili Gospodinu da u ovoj godini promijeni barem jednu našu tvrdoću srca? 
+                    </p>
+                    <p>
+                        Danas se zaustavimo. Utišajmo buku svijeta, ostavimo iza sebe nemire i neuspjehe. Krist stoji na vratima naših srdaca i kuca. Onaj koji dolazi veći je od svih naših prošlih padova. Zakoračimo u došašće slobodni, očišćeni i budni.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 4. ISPIT SAVJESTI DANA -->
+            <section class="card card-conscience">
+                <span class="card-tag">4. Večernji ispit savjesti</span>
+                <h2 class="card-title">Pogled u vlastito srce</h2>
+                <ul class="questions-list">
+                    <li>
+                        <strong>Pripadnost Kristu:</strong> Jesam li u proteklom razdoblju dopustio brizi za zemaljsko i prolazno da uguši moju čežnju za Bogom i molitveni život?
+                    </li>
+                    <li>
+                        <strong>Istinoljubivost i mir:</strong> Jesam li poput sv. Jakova bio graditelj mira među ljudima ili sam svojim riječima poticao razdor, osudu i gorčinu?
+                    </li>
+                    <li>
+                        <strong>Spremnost za susret:</strong> Kada bi Gospodin večeras zatražio moj život, bi li me zatekao u stanju milosti, pomirenog s Njim i s bližnjima?
+                    </li>
+                    <li>
+                        <strong>Budnost:</strong> Ulazim li u predstojeće Došašće svjesno i sabrano, ili se prepuštam konzumerizmu i buci koji sakrivaju bit Božića?
+                    </li>
+                </ul>
+            </section>
+
+            <!-- 5. ZAHVALA DANA -->
+            <section class="card card-gratitude">
+                <span class="card-tag">5. Zahvala dana</span>
+                <h2 class="card-title">Dar zaokružene godine</h2>
+                <div class="gratitude-body">
+                    <p>
+                        Danas zahvaljujem Ocu nebeskom na daru vremena koje mi je darovao u ovoj liturgijskoj godini. Zahvaljujem za svaki sveti sakrament, za Njegovo milosrđe u ispovjedaonici i svaku primljenu svetu Pričest. 
+                    </p>
+                    <p style="margin-top: 12px;">
+                        Zahvaljujem i za kušnje kroz koje me podupirao, za trenutke nemoći u kojima je Njegova milost bila dostatna, te za ljude preko kojih mi je pružio svoju ruku i pokazao svoje lice.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 6. KREPOST DANA -->
+            <section class="card card-virtue">
+                <span class="card-tag">6. Krepost dana</span>
+                <h2 class="card-title">Duhovna budnost (Vigilantia)</h2>
+                <div class="virtue-highlight">Krepost spremnog i budnog srca</div>
+                <p style="color: var(--text-muted); font-size: 0.98rem;">
+                    Budnost je krepost koja čuva čovjeka od duhovne tromosti i zaborava Boga; ona čini srce osjetljivim za Božje poticaje i spremnim na Njegov dolazak.
+                </p>
+                <div class="challenge-box">
+                    <strong>Mali praktični izazov:</strong>
+                    <p>
+                        Večeras ugasi sve ekrane (mobitel, računalo, televiziju) pola sata prije spavanja. Provedi to vrijeme u tišini, upali svijeću i izmoli jedno 'Vjerovanje' kao čin predanja Gospodinu pred početak Došašća.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>„Pazite! Bdijte jer ne znate kada je čas!“ (Mk 13, 33)</p>
+            <p style="margin-top: 8px; font-size: 0.8rem; letter-spacing: 0.5px;">Ad maiorem Dei gloriam</p>
+        </footer>
+    </div>
+
+</body>
+</html>

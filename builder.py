@@ -36,14 +36,14 @@ Vrati ISKLJUČIVO validan JSON objekt (bez markdown oznaka) sa sljedećim ključ
   "svetac_tekst": "Inspirativni životopis i glavna poruka (120-160 riječi)",
   "molitva_tekst": "Duboka, osobna molitva dana (100-140 riječi)",
   "razmatranje_tekst": "Kontemplativno razmatranje za svakodnevni život (150-190 riječi)",
+  "krepost_naziv": "Naziv jedne kreposti (npr. Poniznost / Strpljivost / Sabranost)",
+  "krepost_izazov": "Konkretan, mali praktični izazov kako tu krepost uvježbati baš danas (70-100 riječi)",
   "ispit_savjesti": [
     "Prvo konkretno pitanje za večernji ispit savjesti?",
     "Drugo konkretno pitanje?",
     "Treće konkretno pitanje?"
   ],
-  "zahvala_tekst": "Kratak, snažan poticaj na čemu danas zahvaliti Bogu (60-90 riječi)",
-  "krepost_naziv": "Naziv jedne kreposti (npr. Poniznost / Strpljivost / Sabranost)",
-  "krepost_izazov": "Konkretan, mali praktični izazov kako tu krepost uvježbati baš danas (70-100 riječi)"
+  "zahvala_tekst": "Kratak, snažan poticaj na čemu danas zahvaliti Bogu (60-90 riječi)"
 }}
 """
 
@@ -423,7 +423,14 @@ html_template = """<!DOCTYPE html>
     </section>
 
     <section class="slide">
-      <div class="eyebrow">04 · Ispit savjesti</div>
+      <div class="eyebrow">04 · Krepost dana</div>
+      <h1>__KREPOST_NAZIV__</h1>
+      <div class="subtitle">Praktični izazov za današnji dan</div>
+      <div class="content-body">__KREPOST_IZAZOV__</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">05 · Ispit savjesti</div>
       <h1>Pogled u nutrinu</h1>
       <div class="subtitle">Zastani na trenutak uz svako pitanje</div>
       <div class="content-body">
@@ -432,17 +439,10 @@ html_template = """<!DOCTYPE html>
     </section>
 
     <section class="slide">
-      <div class="eyebrow">05 · Zahvala dana</div>
+      <div class="eyebrow">06 · Zahvala dana</div>
       <h1>Dar koji često ne primijetimo</h1>
       <div class="subtitle">Prepoznaj milost današnjeg trenutka</div>
       <div class="content-body">__ZAHVALA_TEKST__</div>
-    </section>
-
-    <section class="slide">
-      <div class="eyebrow">06 · Krepost dana</div>
-      <h1>__KREPOST_NAZIV__</h1>
-      <div class="subtitle">Praktični izazov za današnji dan</div>
-      <div class="content-body">__KREPOST_IZAZOV__</div>
     </section>
   </main>
 
@@ -523,10 +523,10 @@ zamjene = {
     "__SVETAC_TEKST__": podaci["svetac_tekst"],
     "__MOLITVA_TEKST__": podaci["molitva_tekst"],
     "__RAZMATRANJE_TEKST__": podaci["razmatranje_tekst"],
-    "__ISPIT_HTML__": ispit_html,
-    "__ZAHVALA_TEKST__": podaci["zahvala_tekst"],
     "__KREPOST_NAZIV__": podaci["krepost_naziv"],
     "__KREPOST_IZAZOV__": podaci["krepost_izazov"],
+    "__ISPIT_HTML__": ispit_html,
+    "__ZAHVALA_TEKST__": podaci["zahvala_tekst"],
 }
 
 gotov_html = html_template

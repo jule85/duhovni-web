@@ -23,7 +23,7 @@ if os.path.exists("index.html"):
         if stari_datum != datum_str:
             shutil.copy("index.html", f"arhiva/{stari_datum}.html")
 
-# 4. Povezivanje s besplatnim Gemini API-jem
+# 4. Povezivanje s Gemini API-jem
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 prompt = f"""

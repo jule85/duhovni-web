@@ -14,7 +14,6 @@ datum_hr = danas.strftime("%d. %m. %Y.")
 
 os.makedirs("arhiva", exist_ok=True)
 
-# Arhiviraj jučerašnji index.html
 if os.path.exists("index.html"):
     with open("index.html", "r", encoding="utf-8") as f:
         stari_sadrzaj = f.read()
@@ -81,7 +80,7 @@ for putanja in arhivske_datoteke:
 
 ispit_html = "".join([f'<li class="question-item">{q}</li>' for q in podaci["ispit_savjesti"]])
 
-# 4. Čisti HTML predložak (bez f-stringa)
+# 4. Nadograđeni Focus-Intensive HTML predložak
 html_template = """<!DOCTYPE html>
 <html lang="hr">
 <head>
@@ -110,7 +109,10 @@ html_template = """<!DOCTYPE html>
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    transition: background 0.8s ease;
   }
+
+  /* Ambientalna liturgijska aura */
   .aura {
     position: fixed;
     top: 50%;
@@ -126,11 +128,46 @@ html_template = """<!DOCTYPE html>
     pointer-events: none;
     z-index: 0;
     animation: breathe 9s ease-in-out infinite;
+    transition: opacity 0.8s ease;
   }
   @keyframes breathe {
     0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.14; }
     50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.24; }
   }
+
+  /* Vodič za disanje (vidljiv samo u načinu Sabranosti) */
+  .breath-guide {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    animation: fadeIn 0.8s ease forwards;
+  }
+  .breath-ring {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 20px var(--accent);
+    animation: breathCycle 12s ease-in-out infinite;
+  }
+  .breath-label {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  @keyframes breathCycle {
+    0%, 100% { transform: scale(0.65); opacity: 0.45; }
+    33% { transform: scale(1.25); opacity: 1; }
+    66% { transform: scale(1.25); opacity: 0.9; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   header {
     position: relative;
     z-index: 10;
@@ -138,17 +175,7 @@ html_template = """<!DOCTYPE html>
     justify-content: space-between;
     align-items: center;
     padding: 20px 28px;
-    transition: opacity 0.5s ease;
-  }
-  body.focus-active header,
-  body.focus-active .step-dots {
-    opacity: 0.12;
-    pointer-events: none;
-  }
-  body.focus-active:hover header,
-  body.focus-active:hover .step-dots {
-    opacity: 0.85;
-    pointer-events: auto;
+    transition: all 0.5s ease;
   }
   .liturgy-badge {
     font-size: 12px;
@@ -158,6 +185,7 @@ html_template = """<!DOCTYPE html>
     display: flex;
     align-items: center;
     gap: 10px;
+    transition: opacity 0.4s ease;
   }
   .liturgy-dot {
     width: 8px;
@@ -183,6 +211,55 @@ html_template = """<!DOCTYPE html>
     border-color: rgba(255,255,255,0.25);
     background: rgba(39, 39, 42, 0.8);
   }
+
+  /* STANJE DUBOKE SABRANOSTI (FOCUS MODE) */
+  body.focus-active {
+    background: #040405;
+  }
+  body.focus-active .aura {
+    opacity: 0.28;
+    animation-duration: 12s;
+  }
+  body.focus-active .liturgy-badge,
+  body.focus-active select,
+  body.focus-active footer {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+  }
+  body.focus-active .breath-guide {
+    display: flex;
+  }
+  body.focus-active main {
+    max-width: 780px;
+  }
+  body.focus-active .content-body {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 12px 0;
+    font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+    line-height: 2;
+    text-align: center;
+  }
+  body.focus-active .eyebrow,
+  body.focus-active h1,
+  body.focus-active .subtitle {
+    text-align: center;
+  }
+  body.focus-active .question-item {
+    border-left: none;
+    padding-left: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  body.focus-active #focusBtn {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(255,255,255,0.04);
+  }
+
   main {
     position: relative;
     z-index: 5;
@@ -192,8 +269,10 @@ html_template = """<!DOCTYPE html>
     padding: 20px 24px;
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    transition: max-width 0.5s ease;
   }
   .slide {
     display: none;
@@ -237,6 +316,7 @@ html_template = """<!DOCTYPE html>
     padding: 32px;
     border-radius: 24px;
     box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    transition: all 0.5s ease;
   }
   .prayer-style {
     font-family: 'Cormorant Garamond', serif;
@@ -264,6 +344,7 @@ html_template = """<!DOCTYPE html>
     flex-direction: column;
     align-items: center;
     gap: 16px;
+    transition: all 0.5s ease;
   }
   .nav-bar { display: flex; align-items: center; gap: 16px; }
   .nav-btn {
@@ -283,7 +364,7 @@ html_template = """<!DOCTYPE html>
     border-color: var(--text);
   }
   .nav-btn:hover { transform: translateY(-2px); }
-  .step-dots { display: flex; gap: 8px; transition: opacity 0.4s ease; }
+  .step-dots { display: flex; gap: 8px; }
   .dot {
     width: 28px;
     height: 3px;
@@ -315,6 +396,11 @@ html_template = """<!DOCTYPE html>
   </header>
 
   <main>
+    <div class="breath-guide" id="breathGuide">
+      <div class="breath-ring"></div>
+      <div class="breath-label" id="breathText">Udahni polako</div>
+    </div>
+
     <section class="slide active">
       <div class="eyebrow">01 · Svetac dana</div>
       <h1>__SVETAC_NASLOV__</h1>
@@ -372,7 +458,9 @@ html_template = """<!DOCTYPE html>
     const slides = document.querySelectorAll('.slide');
     const dotsContainer = document.getElementById('dots');
     const nextBtn = document.getElementById('nextBtn');
+    const breathText = document.getElementById('breathText');
     let current = 0;
+    let breathTimer = null;
 
     slides.forEach((_, idx) => {
       const d = document.createElement('div');
@@ -392,16 +480,33 @@ html_template = """<!DOCTYPE html>
 
     function changeSlide(dir) { goToSlide(current + dir); }
 
+    function startBreathCycle() {
+      const faze = ['Udahni polako...', 'Zadrži tišinu...', 'Izdahni mirno...'];
+      let korak = 0;
+      breathText.textContent = faze[0];
+      breathTimer = setInterval(() => {
+        korak = (korak + 1) % faze.length;
+        breathText.textContent = faze[korak];
+      }, 4000);
+    }
+
     function toggleFocus() {
-      document.body.classList.toggle('focus-active');
+      const active = document.body.classList.toggle('focus-active');
       const btn = document.getElementById('focusBtn');
-      btn.textContent = document.body.classList.contains('focus-active') ? '✕ Izađi iz sabranosti' : '◉ Sabranost';
+      if (active) {
+        btn.textContent = '✕ Izađi iz sabranosti';
+        startBreathCycle();
+      } else {
+        btn.textContent = '◉ Sabranost';
+        clearInterval(breathTimer);
+      }
     }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') changeSlide(1);
       if (e.key === 'ArrowLeft') changeSlide(-1);
       if (e.key.toLowerCase() === 'f') toggleFocus();
+      if (e.key === 'Escape' && document.body.classList.contains('focus-active')) toggleFocus();
     });
   </script>
 </body>

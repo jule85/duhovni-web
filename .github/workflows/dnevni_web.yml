@@ -1,0 +1,37 @@
+name: Svakodnevna obnova duhovne stranice
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi repozitorij
+        uses: actions/checkout@v4
+
+      - name: Postavi Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instaliraj Google GenAI paket
+        run: pip install google-genai
+
+      - name: Generiraj današnju stranicu
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python builder.py
+
+      - name: Spremi promjene i pošalji na Vercel
+        run: |
+          git config --global user.name "AI Duhovni Urednik"
+          git config --global user.email "bot@noreply.github.com"
+          git add .
+          git commit -m "Novi dan: $(date +'%Y-%m-%d')" || exit 0
+          git push

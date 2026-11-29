@@ -33,24 +33,14 @@ if os.path.exists("index.html"):
 # 2. Gemini API - glavni model + dinamičko otkrivanje rezervnih flash modela
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-modeli = ["gemini-3.8-flash"]
-try:
-    for m in client.models.list():
-        naziv = m.name.replace("models/", "")
-        if (
-            "generateContent" in (m.supported_actions or [])
-            and "flash" in naziv.lower()
-            and "tts" not in naziv.lower()
-            and "image" not in naziv.lower()
-            and naziv not in modeli
-        ):
-            modeli.append(naziv)
-except Exception as e:
-    print(f"Upozorenje pri dohvaćanju liste modela: {e}")
-
-# Ako je lista kratka, ponovi glavni model radi strpljivog čekanja
-if len(modeli) < 3:
-    modeli = modeli * 2
+modeli = [
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-4-carbon",
+    "gemini-2.5-flash",
+]
 
 prompt = f"""
 Danas je datum: {datum_hr}.

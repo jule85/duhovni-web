@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="datum" content="2026-11-29">
+<title>Prva nedjelja došašća · Dnevni Fokus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: rgba(24, 24, 27, 0.55);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #7c3aed;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background 0.8s ease;
+  }
+
+  /* Ambientalna liturgijska aura */
+  .aura {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 65vw;
+    height: 65vw;
+    max-width: 750px;
+    max-height: 750px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.16;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    animation: breathe 9s ease-in-out infinite;
+    transition: opacity 0.8s ease;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.14; }
+    50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.24; }
+  }
+
+  /* Vodič za disanje (vidljiv samo u načinu Sabranosti) */
+  .breath-guide {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    animation: fadeIn 0.8s ease forwards;
+  }
+  .breath-ring {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 20px var(--accent);
+    animation: breathCycle 12s ease-in-out infinite;
+  }
+  .breath-label {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  @keyframes breathCycle {
+    0%, 100% { transform: scale(0.65); opacity: 0.45; }
+    33% { transform: scale(1.25); opacity: 1; }
+    66% { transform: scale(1.25); opacity: 0.9; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 28px;
+    transition: all 0.5s ease;
+  }
+  .liturgy-badge {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: opacity 0.4s ease;
+  }
+  .liturgy-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .controls { display: flex; gap: 10px; align-items: center; }
+  select, .btn-pill {
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    outline: none;
+  }
+  select:hover, .btn-pill:hover {
+    border-color: rgba(255,255,255,0.25);
+    background: rgba(39, 39, 42, 0.8);
+  }
+
+  /* STANJE DUBOKE SABRANOSTI (FOCUS MODE) */
+  body.focus-active {
+    background: #040405;
+  }
+  body.focus-active .aura {
+    opacity: 0.28;
+    animation-duration: 12s;
+  }
+  body.focus-active .liturgy-badge,
+  body.focus-active select,
+  body.focus-active footer {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+  }
+  body.focus-active .breath-guide {
+    display: flex;
+  }
+  body.focus-active main {
+    max-width: 780px;
+  }
+  body.focus-active .content-body {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 12px 0;
+    font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+    line-height: 2;
+    text-align: center;
+  }
+  body.focus-active .eyebrow,
+  body.focus-active h1,
+  body.focus-active .subtitle {
+    text-align: center;
+  }
+  body.focus-active .question-item {
+    border-left: none;
+    padding-left: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  body.focus-active #focusBtn {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(255,255,255,0.04);
+  }
+
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: max-width 0.5s ease;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    animation: revealText 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .slide.active { display: block; }
+  @keyframes revealText {
+    0% { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  .eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+  .content-body {
+    font-size: clamp(1.05rem, 2.2vw, 1.22rem);
+    line-height: 1.85;
+    color: #e4e4e7;
+    font-weight: 300;
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    padding: 32px;
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    transition: all 0.5s ease;
+  }
+  .prayer-style {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.35rem, 2.8vw, 1.65rem);
+    line-height: 1.75;
+    font-style: italic;
+  }
+  .question-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .question-item {
+    padding-left: 20px;
+    border-left: 2px solid var(--accent);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+  footer {
+    position: relative;
+    z-index: 10;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.5s ease;
+  }
+  .nav-bar { display: flex; align-items: center; gap: 16px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .nav-btn.primary {
+    background: var(--text);
+    color: #09090b;
+    border-color: var(--text);
+  }
+  .nav-btn:hover { transform: translateY(-2px); }
+  .step-dots { display: flex; gap: 8px; }
+  .dot {
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .dot.active { background: var(--accent); width: 44px; }
+  @media (max-width: 600px) {
+    .content-body { padding: 22px; border-radius: 18px; }
+    header { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="aura"></div>
+  <header>
+    <div class="liturgy-badge">
+      <span class="liturgy-dot"></span>
+      <span>Došašće · 29. 11. 2026.</span>
+    </div>
+    <div class="controls">
+      <button class="btn-pill" onclick="toggleFocus()" id="focusBtn">◉ Sabranost</button>
+      <select onchange="if(this.value) window.location.href=this.value;" aria-label="Arhiva">
+        <option value="/index.html" selected>Danas · 29. 11. 2026.</option>
+<option value="/arhiva/2026-11-28.html">2026-11-28</option>
+
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <div class="breath-guide" id="breathGuide">
+      <div class="breath-ring"></div>
+      <div class="breath-label" id="breathText">Udahni polako</div>
+    </div>
+
+    <section class="slide active">
+      <div class="eyebrow">01 · Svetac dana</div>
+      <h1>Prva nedjelja došašća</h1>
+      <div class="subtitle">Početak nove liturgijske godine i radosnog iščekivanja</div>
+      <div class="content-body">Danas Crkva započinje novo liturgijsko ljeto, a s njime i sveto vrijeme došašća. Prva nedjelja došašća poziva nas na prekid s duhovnom pospanošću i ravnodušnošću. Liturgijska čitanja odjekuju snažnim Kristovim pozivom: „Pazite na se da vam srca ne otežaju u proždrljivosti, pijanstvu i u životnim brigama... Bdijte i molite u svako doba.“ Došašće nije samo puka priprava za povijesni spomen Kristova rođenja u Betlehemu, nego je ponajprije živo iščekivanje Njegova konačnog dolaska u slavi te Njegova svakodnevnoga kucanja na vrata našega srca. Dok palimo prvu adventsku svijeću, svijeću nade i proroka, pozvani smo podići glavu i prepoznati da je Gospodin blizu. Neka ovo milosno vrijeme ne prođe u vanjskoj užurbanosti, već u tihoj, postojanoj vjernosti. Došašće nas uči kako hodati kroz tamu ovoga svijeta sa svjetiljkom vjere, tražeći Onoga koji jedini donosi mir i spasenje.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">02 · Molitva dana</div>
+      <h1>Tišina srca</h1>
+      <div class="subtitle">Udahni polako prije nego što izgovoriš riječi</div>
+      <div class="content-body prayer-style">Gospodine Isuse, na pragu ovoga svetog vremena došašća stojim pred Tobom sa srcem koje često luta i lako se umori od zemaljskih briga. Probudi me iz duhovnoga drijemeža i oslobodi me tjeskobe koja guši Tvoju prisutnost u mom životu. Molim Te za milost budnosti: nauči me prepoznavati Tvoje tihe korake u svakodnevici, u licima onih koje susrećem i u trenucima tišine. Zapali u meni oganj svoje ljubavi, kako bih Te iščekivao s čežnjom i nadom, a ne sa strahom. Očisti moje misli i želje od ispraznosti ovoga svijeta. Dođi, Gospodine Isuse, obnovi moju vjeru i učvrsti moje korake. Budi svjetlo na mome putu kroz ovo došašće. Amen.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">03 · Razmatranje</div>
+      <h1>Riječ za današnji korak</h1>
+      <div class="subtitle">Što ti Bog danas želi progovoriti kroz svakodnevicu</div>
+      <div class="content-body">Započinjemo došašće u svijetu koji je glasan, užurban i često preplavljen ponudama prolaznih užitaka. Upravo u takvo okruženje Krist upućuje jednostavnu, a zahtjevnu riječ: „Bdijte!“ Što znači bdjeti danas? To ne znači živjeti u grču ili neprestanom strahu od budućnosti. Kršćanska budnost je stanje zaljubljenog srca koje osluškuje korake Voljenoga. Bdjeti znači ne dopustiti da nam srce otupi pod teretom svakodnevnih obveza, vijesti i površnih razgovora. Znači sačuvati unutrašnji prostor slobode u kojem Bog može progovoriti. Kad nam srca otežaju, gubimo smisao za vječnost i zaboravljamo tko smo. Advent nam daruje priliku za sveti predah i novo usmjerenje. Ako danas zastaneš i staviš Boga na prvo mjesto, otkrit ćeš da On ne dolazi kao sudac koji prijeti, nego kao Spasitelj koji oslobađa. Njegov dolazak nije daleka budućnost; On dolazi sada, u tvoju krhkost i u tvoje čežnje. Otvori Mu vrata i dopusti Njegovu svjetlu da rasprši svaku tamu u tvojoj nutrini.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">04 · Krepost dana</div>
+      <h1>Duhovna budnost</h1>
+      <div class="subtitle">Praktični izazov za današnji dan</div>
+      <div class="content-body">Danas, na početku došašća, odvoji 15 minuta u potpunoj tišini, bez mobitela, glazbe i ekrana. Upali prvu svijeću na adventskom vijencu, pogledaj u plamen i svjesno reci Isusu: „Evo me, želim ovo došašće provesti s Tobom.“ Zapiši u bilježnicu jednu konkretnu odluku – jednu lošu naviku koje ćeš se odreći ili jednu molitvenu praksu koju ćeš uvesti kako bi tvoje srce ostalo budno i otvoreno kroz iduća četiri tjedna.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">05 · Ispit savjesti</div>
+      <h1>Pogled u nutrinu</h1>
+      <div class="subtitle">Zastani na trenutak uz svako pitanje</div>
+      <div class="content-body">
+        <ul class="question-list"><li class="question-item">Koje su to životne brige, navezanosti ili prolazne zabave danas najviše otežale moje srce i odvukle me od Božje prisutnosti?</li><li class="question-item">Jesam li spreman dočekati Gospodina kada bi se večeras pojavio pred mojim vratima?</li><li class="question-item">Jesam li danas bio pažljiv i prisutan prema ljudima oko sebe ili sam bio rastrojen i nestrpljiv?</li></ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">06 · Zahvala dana</div>
+      <h1>Dar koji često ne primijetimo</h1>
+      <div class="subtitle">Prepoznaj milost današnjeg trenutka</div>
+      <div class="content-body">Hvala Ti, Gospodine, za dar novoga početka i blagoslovljeno vrijeme došašća. Hvala Ti što me nisi prepustio tami i beznađu, nego me uvijek iznova pozivaš k sebi. Zahvaljujem Ti na svakoj milosti kojom budiš moju dušu i na nadi koja nikada ne razočarava, jer Ti si Bog vjeran svojim obećanjima.</div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="changeSlide(-1)">← Natrag</button>
+      <button class="nav-btn primary" onclick="changeSlide(1)" id="nextBtn">Dalje →</button>
+    </div>
+    <div class="step-dots" id="dots"></div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots');
+    const nextBtn = document.getElementById('nextBtn');
+    const breathText = document.getElementById('breathText');
+    let current = 0;
+    let breathTimer = null;
+
+    slides.forEach((_, idx) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (idx === 0 ? ' active' : '');
+      d.onclick = () => goToSlide(idx);
+      dotsContainer.appendChild(d);
+    });
+
+    function goToSlide(index) {
+      slides[current].classList.remove('active');
+      dotsContainer.children[current].classList.remove('active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      dotsContainer.children[current].classList.add('active');
+      nextBtn.textContent = current === slides.length - 1 ? 'Ispočetka ↺' : 'Dalje →';
+    }
+
+    function changeSlide(dir) { goToSlide(current + dir); }
+
+    function startBreathCycle() {
+      const faze = ['Udahni polako...', 'Zadrži tišinu...', 'Izdahni mirno...'];
+      let korak = 0;
+      breathText.textContent = faze[0];
+      breathTimer = setInterval(() => {
+        korak = (korak + 1) % faze.length;
+        breathText.textContent = faze[korak];
+      }, 4000);
+    }
+
+    function toggleFocus() {
+      const active = document.body.classList.toggle('focus-active');
+      const btn = document.getElementById('focusBtn');
+      if (active) {
+        btn.textContent = '✕ Izađi iz sabranosti';
+        startBreathCycle();
+      } else {
+        btn.textContent = '◉ Sabranost';
+        clearInterval(breathTimer);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      if (e.key.toLowerCase() === 'f') toggleFocus();
+      if (e.key === 'Escape' && document.body.classList.contains('focus-active')) toggleFocus();
+    });
+  </script>
+</body>
+</html>

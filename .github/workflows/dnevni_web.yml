@@ -2,7 +2,7 @@ name: Svakodnevna obnova duhovne stranice
 
 on:
   schedule:
-    - cron: '0 4 * * *'
+    - cron: '17 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,5 @@ jobs:
         run: |
           git config --global user.name "AI Duhovni Urednik"
           git config --global user.email "bot@noreply.github.com"
-          git add .
-          git commit -m "Novi dan: $(date +'%Y-%m-%d')" || exit 0
-          git push
+          git add index.html arhiva/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Novi dan: $(date +'%Y-%m-%d')" && git push)

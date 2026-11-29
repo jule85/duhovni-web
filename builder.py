@@ -5,24 +5,52 @@ import shutil
 import datetime
 import re
 import time
+from zoneinfo import ZoneInfo
 from google import genai
 
-# 1. Postavke datuma (hrvatsko vrijeme)
-danas = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1)))
+# 1. Postavke datuma (automatsko hrvatsko ljetno/zimsko vrijeme)
+danas = datetime.datetime.now(ZoneInfo("Europe/Zagreb"))
 datum_str = danas.strftime("%Y-%m-%d")
 datum_hr = danas.strftime("%d. %m. %Y.")
 
 os.makedirs("arhiva", exist_ok=True)
 
+# Provjera je li današnja stranica već objavljena (preskače samo kod automatskog crona)
+rucno_pokretanje = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+
 if os.path.exists("index.html"):
     with open("index.html", "r", encoding="utf-8") as f:
         stari_sadrzaj = f.read()
     match = re.search(r'<meta name="datum" content="([^"]+)">', stari_sadrzaj)
-    if match and match.group(1) != datum_str:
-        shutil.copy("index.html", f"arhiva/{match.group(1)}.html")
+    if match:
+        if match.group(1) == datum_str:
+            if not rucno_pokretanje:
+                print(f"Stranica za {datum_hr} već postoji. Preskačem ponovno generiranje.")
+                exit(0)
+        else:
+            shutil.copy("index.html", f"arhiva/{match.group(1)}.html")
 
-# 2. Gemini API
+# 2. Gemini API - glavni model + dinamičko otkrivanje rezervnih flash modela
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+modeli = ["gemini-3.8-flash"]
+try:
+    for m in client.models.list():
+        naziv = m.name.replace("models/", "")
+        if (
+            "generateContent" in (m.supported_actions or [])
+            and "flash" in naziv.lower()
+            and "tts" not in naziv.lower()
+            and "image" not in naziv.lower()
+            and naziv not in modeli
+        ):
+            modeli.append(naziv)
+except Exception as e:
+    print(f"Upozorenje pri dohvaćanju liste modela: {e}")
+
+# Ako je lista kratka, ponovi glavni model radi strpljivog čekanja
+if len(modeli) < 3:
+    modeli = modeli * 2
 
 prompt = f"""
 Danas je datum: {datum_hr}.
@@ -47,10 +75,8 @@ Vrati ISKLJUČIVO validan JSON objekt (bez markdown oznaka) sa sljedećim ključ
 }}
 """
 
-modeli = ["gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-3.8-flash", "gemini-3.8-flash-lite"]
 response = None
-
-for pokusaj, naziv_modela in enumerate(modeli, start=1):
+for pokusaj, naziv_modela in enumerate(modeli[:6], start=1):
     try:
         print(f"Pokušaj {pokusaj}: spajanje na {naziv_modela}...")
         response = client.models.generate_content(
@@ -59,28 +85,20 @@ for pokusaj, naziv_modela in enumerate(modeli, start=1):
         )
         break
     except Exception as e:
-        print(f"Model trenutno zauzet ({e}), čekam 15 sekundi...")
-        if pokusaj == len(modeli):
+        print(f"Model {naziv_modela} trenutno nedostupan ({e}), čekam 20 sekundi...")
+        if pokusaj == min(len(modeli), 6):
             raise
-        time.sleep(15)
+        time.sleep(20)
 
 sirovi_json = response.text.strip()
 sirovi_json = re.sub(r'^```json\s*', '', sirovi_json)
 sirovi_json = re.sub(r'\s*```$', '', sirovi_json)
 podaci = json.loads(sirovi_json)
 
-# 3. Izbornik arhive
-arhivske_datoteke = sorted(glob.glob("arhiva/*.html"), reverse=True)
-opcije_izbornika = f'<option value="/index.html" selected>Danas · {datum_hr}</option>\n'
-for putanja in arhivske_datoteke:
-    ime = os.path.basename(putanja)
-    d = ime.replace(".html", "")
-    if d != datum_str:
-        opcije_izbornika += f'<option value="/arhiva/{ime}">{d}</option>\n'
-
 ispit_html = "".join([f'<li class="question-item">{q}</li>' for q in podaci["ispit_savjesti"]])
+accent = podaci.get("boja_hex", "#d97706")
 
-# 4. Nadograđeni Focus-Intensive HTML predložak
+# 3. Mobile-First Focus-Intensive HTML predložak
 html_template = """<!DOCTYPE html>
 <html lang="hr">
 <head>
@@ -93,13 +111,14 @@ html_template = """<!DOCTYPE html>
 <style>
   :root {
     --bg: #09090b;
-    --surface: rgba(24, 24, 27, 0.55);
+    --surface: rgba(24, 24, 27, 0.58);
     --border: rgba(255, 255, 255, 0.08);
     --text: #f4f4f5;
     --muted: #a1a1aa;
     --accent: __ACCENT__;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -109,16 +128,15 @@ html_template = """<!DOCTYPE html>
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: background 0.8s ease;
+    transition: background 0.6s ease;
   }
 
-  /* Ambientalna liturgijska aura */
   .aura {
     position: fixed;
     top: 50%;
     left: 50%;
-    width: 65vw;
-    height: 65vw;
+    width: 70vw;
+    height: 70vw;
     max-width: 750px;
     max-height: 750px;
     transform: translate(-50%, -50%);
@@ -128,44 +146,55 @@ html_template = """<!DOCTYPE html>
     pointer-events: none;
     z-index: 0;
     animation: breathe 9s ease-in-out infinite;
-    transition: opacity 0.8s ease;
+    transition: opacity 0.6s ease;
   }
   @keyframes breathe {
     0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.14; }
     50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.24; }
   }
 
-  /* Vodič za disanje (vidljiv samo u načinu Sabranosti) */
-  .breath-guide {
+  /* FIKSNA TRAKA SABRANOSTI (uvijek vidljiva na vrhu dok skrolaš) */
+  .focus-bar {
     display: none;
-    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(6, 6, 8, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 18px;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 24px;
-    animation: fadeIn 0.8s ease forwards;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .breath-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
   .breath-ring {
-    width: 38px;
-    height: 38px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     border: 1.5px solid var(--accent);
-    box-shadow: 0 0 20px var(--accent);
+    box-shadow: 0 0 14px var(--accent);
     animation: breathCycle 12s ease-in-out infinite;
+    flex-shrink: 0;
   }
   .breath-label {
-    font-size: 11px;
-    letter-spacing: 0.22em;
+    font-size: 12px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--text);
+    opacity: 0.85;
   }
   @keyframes breathCycle {
-    0%, 100% { transform: scale(0.65); opacity: 0.45; }
-    33% { transform: scale(1.25); opacity: 1; }
-    66% { transform: scale(1.25); opacity: 0.9; }
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+    0%, 100% { transform: scale(0.68); opacity: 0.45; }
+    33% { transform: scale(1.22); opacity: 1; }
+    66% { transform: scale(1.22); opacity: 0.9; }
   }
 
   header {
@@ -174,18 +203,19 @@ html_template = """<!DOCTYPE html>
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 28px;
-    transition: all 0.5s ease;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    transition: opacity 0.4s ease;
   }
   .liturgy-badge {
-    font-size: 12px;
-    letter-spacing: 0.14em;
+    font-size: 11px;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--muted);
     display: flex;
     align-items: center;
-    gap: 10px;
-    transition: opacity 0.4s ease;
+    gap: 8px;
   }
   .liturgy-dot {
     width: 8px;
@@ -193,9 +223,15 @@ html_template = """<!DOCTYPE html>
     border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 12px var(--accent);
+    flex-shrink: 0;
   }
-  .controls { display: flex; gap: 10px; align-items: center; }
-  select, .btn-pill {
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-pill {
     background: var(--surface);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border);
@@ -203,61 +239,54 @@ html_template = """<!DOCTYPE html>
     padding: 8px 14px;
     border-radius: 999px;
     font-size: 13px;
+    text-decoration: none;
     cursor: pointer;
     transition: all 0.25s ease;
-    outline: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  select:hover, .btn-pill:hover {
-    border-color: rgba(255,255,255,0.25);
-    background: rgba(39, 39, 42, 0.8);
+  .btn-pill:hover {
+    border-color: rgba(255,255,255,0.28);
+    background: rgba(39, 39, 42, 0.85);
+  }
+  .btn-exit {
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.06);
   }
 
-  /* STANJE DUBOKE SABRANOSTI (FOCUS MODE) */
+  /* STANJE DUBOKE SABRANOSTI */
   body.focus-active {
     background: #040405;
   }
   body.focus-active .aura {
-    opacity: 0.28;
+    opacity: 0.26;
     animation-duration: 12s;
   }
-  body.focus-active .liturgy-badge,
-  body.focus-active select,
+  body.focus-active header,
   body.focus-active footer {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(8px);
+    display: none;
   }
-  body.focus-active .breath-guide {
+  body.focus-active .focus-bar {
     display: flex;
   }
   body.focus-active main {
-    max-width: 780px;
+    padding-top: 84px;
+    padding-bottom: 48px;
+    max-width: 760px;
   }
   body.focus-active .content-body {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
     backdrop-filter: none;
-    padding: 12px 0;
-    font-size: clamp(1.2rem, 2.6vw, 1.45rem);
-    line-height: 2;
-    text-align: center;
-  }
-  body.focus-active .eyebrow,
-  body.focus-active h1,
-  body.focus-active .subtitle {
-    text-align: center;
+    padding: 8px 0;
+    font-size: clamp(1.18rem, 4.2vw, 1.42rem);
+    line-height: 1.95;
   }
   body.focus-active .question-item {
-    border-left: none;
-    padding-left: 0;
-    padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-  }
-  body.focus-active #focusBtn {
-    border-color: var(--accent);
-    color: var(--text);
-    background: rgba(255,255,255,0.04);
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
   }
 
   main {
@@ -266,62 +295,60 @@ html_template = """<!DOCTYPE html>
     max-width: 720px;
     width: 100%;
     margin: 0 auto;
-    padding: 20px 24px;
+    padding: 12px 18px 24px;
     flex: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    transition: max-width 0.5s ease;
   }
   .slide {
     display: none;
     width: 100%;
-    animation: revealText 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: revealText 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   .slide.active { display: block; }
   @keyframes revealText {
-    0% { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+    0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
     100% { opacity: 1; transform: translateY(0); filter: blur(0); }
   }
   .eyebrow {
-    font-size: 12px;
+    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--accent);
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     font-weight: 600;
   }
   h1 {
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-size: clamp(2rem, 7vw, 3.2rem);
     font-weight: 600;
-    line-height: 1.1;
-    margin-bottom: 10px;
+    line-height: 1.12;
+    margin-bottom: 8px;
   }
   .subtitle {
     color: var(--muted);
     font-size: 15px;
-    margin-bottom: 28px;
+    margin-bottom: 22px;
     font-style: italic;
   }
   .content-body {
-    font-size: clamp(1.05rem, 2.2vw, 1.22rem);
-    line-height: 1.85;
+    font-size: 1.1rem;
+    line-height: 1.8;
     color: #e4e4e7;
     font-weight: 300;
     background: var(--surface);
     backdrop-filter: blur(16px);
     border: 1px solid var(--border);
-    padding: 32px;
-    border-radius: 24px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
-    transition: all 0.5s ease;
+    padding: 24px 20px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    transition: all 0.4s ease;
   }
   .prayer-style {
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(1.35rem, 2.8vw, 1.65rem);
-    line-height: 1.75;
+    font-size: clamp(1.32rem, 4.5vw, 1.62rem);
+    line-height: 1.72;
     font-style: italic;
   }
   .question-list {
@@ -331,57 +358,77 @@ html_template = """<!DOCTYPE html>
     gap: 18px;
   }
   .question-item {
-    padding-left: 20px;
+    padding-left: 16px;
     border-left: 2px solid var(--accent);
-    font-size: 1.1rem;
-    line-height: 1.6;
+    font-size: 1.08rem;
+    line-height: 1.65;
   }
+
   footer {
     position: relative;
     z-index: 10;
-    padding: 24px;
+    padding: 18px 18px 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 16px;
-    transition: all 0.5s ease;
   }
-  .nav-bar { display: flex; align-items: center; gap: 16px; }
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 420px;
+  }
   .nav-btn {
-    background: rgba(255,255,255,0.06);
+    flex: 1;
+    background: rgba(255,255,255,0.07);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 12px 24px;
+    padding: 14px 20px;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
   }
   .nav-btn.primary {
     background: var(--text);
     color: #09090b;
     border-color: var(--text);
   }
-  .nav-btn:hover { transform: translateY(-2px); }
+  .nav-btn:active { transform: scale(0.97); }
   .step-dots { display: flex; gap: 8px; }
   .dot {
-    width: 28px;
-    height: 3px;
+    width: 26px;
+    height: 4px;
     border-radius: 2px;
-    background: rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.16);
     cursor: pointer;
     transition: all 0.3s ease;
   }
-  .dot.active { background: var(--accent); width: 44px; }
-  @media (max-width: 600px) {
-    .content-body { padding: 22px; border-radius: 18px; }
-    header { padding: 16px; }
+  .dot.active { background: var(--accent); width: 42px; }
+
+  @media (min-width: 768px) {
+    header { padding: 22px 32px; }
+    .content-body { padding: 34px; font-size: 1.18rem; border-radius: 24px; }
+    .focus-bar { padding: 14px 32px; }
   }
 </style>
 </head>
 <body>
   <div class="aura"></div>
+
+  <!-- FIKSNA TRAKA ZA SABRANOST -->
+  <div class="focus-bar" id="focusBar">
+    <button class="btn-pill btn-exit" onclick="toggleFocus()">✕ Izađi iz sabranosti</button>
+    <div class="breath-inline">
+      <div class="breath-ring"></div>
+      <div class="breath-label" id="breathText">Udahni polako...</div>
+    </div>
+  </div>
+
   <header>
     <div class="liturgy-badge">
       <span class="liturgy-dot"></span>
@@ -389,18 +436,12 @@ html_template = """<!DOCTYPE html>
     </div>
     <div class="controls">
       <button class="btn-pill" onclick="toggleFocus()" id="focusBtn">◉ Sabranost</button>
-      <select onchange="if(this.value) window.location.href=this.value;" aria-label="Arhiva">
-        __OPCIJE_IZBORNIKA__
-      </select>
+      <a class="btn-pill" href="/index.html">Danas</a>
+      <a class="btn-pill" href="/arhiva.html">Arhiva</a>
     </div>
   </header>
 
   <main>
-    <div class="breath-guide" id="breathGuide">
-      <div class="breath-ring"></div>
-      <div class="breath-label" id="breathText">Udahni polako</div>
-    </div>
-
     <section class="slide active">
       <div class="eyebrow">01 · Svetac dana</div>
       <h1>__SVETAC_NASLOV__</h1>
@@ -476,6 +517,7 @@ html_template = """<!DOCTYPE html>
       slides[current].classList.add('active');
       dotsContainer.children[current].classList.add('active');
       nextBtn.textContent = current === slides.length - 1 ? 'Ispočetka ↺' : 'Dalje →';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function changeSlide(dir) { goToSlide(current + dir); }
@@ -492,12 +534,10 @@ html_template = """<!DOCTYPE html>
 
     function toggleFocus() {
       const active = document.body.classList.toggle('focus-active');
-      const btn = document.getElementById('focusBtn');
       if (active) {
-        btn.textContent = '✕ Izađi iz sabranosti';
         startBreathCycle();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        btn.textContent = '◉ Sabranost';
         clearInterval(breathTimer);
       }
     }
@@ -515,9 +555,8 @@ html_template = """<!DOCTYPE html>
 zamjene = {
     "__DATUM_STR__": datum_str,
     "__DATUM_HR__": datum_hr,
-    "__ACCENT__": podaci.get("boja_hex", "#d97706"),
+    "__ACCENT__": accent,
     "__LITURGIJA__": podaci["liturgijsko_vrijeme"],
-    "__OPCIJE_IZBORNIKA__": opcije_izbornika,
     "__SVETAC_NASLOV__": podaci["svetac_naslov"],
     "__SVETAC_PODNASLOV__": podaci["svetac_podnaslov"],
     "__SVETAC_TEKST__": podaci["svetac_tekst"],
@@ -539,4 +578,141 @@ with open("index.html", "w", encoding="utf-8") as f:
 with open(f"arhiva/{datum_str}.html", "w", encoding="utf-8") as f:
     f.write(gotov_html)
 
-print(f"Uspješno generiran Focus UX za {datum_hr}!")
+# 4. Automatska izrada zasebne stranice arhiva.html
+arhivske_datoteke = sorted(glob.glob("arhiva/*.html"), reverse=True)
+kartice_arhive = ""
+
+for putanja in arhivske_datoteke:
+    ime_dat = os.path.basename(putanja)
+    d_str = ime_dat.replace(".html", "")
+    try:
+        d_obj = datetime.datetime.strptime(d_str, "%Y-%m-%d")
+        d_prikaz = d_obj.strftime("%d. %m. %Y.")
+    except ValueError:
+        d_prikaz = d_str
+
+    naslov = "Dnevno razmatranje"
+    try:
+        with open(putanja, "r", encoding="utf-8") as f:
+            sadrzaj = f.read()
+        t_match = re.search(r"<title>(.*?) · Dnevni Fokus</title>", sadrzaj)
+        if t_match:
+            naslov = t_match.group(1)
+    except Exception:
+        pass
+
+    oznaka_danas = ' <span class="badge-today">Danas</span>' if d_str == datum_str else ""
+    link = "/index.html" if d_str == datum_str else f"/arhiva/{ime_dat}"
+    kartice_arhive += f"""
+    <a class="archive-card" href="{link}">
+      <div class="archive-date">{d_prikaz}{oznaka_danas}</div>
+      <div class="archive-title">{naslov}</div>
+    </a>"""
+
+arhiva_html = f"""<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arhiva · Dnevni Fokus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {{
+    --bg: #09090b;
+    --surface: rgba(24, 24, 27, 0.65);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: {accent};
+  }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    padding: 20px 18px 48px;
+  }}
+  .wrap {{ max-width: 720px; margin: 0 auto; }}
+  header {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+  }}
+  h1 {{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-weight: 600;
+  }}
+  .btn-pill {{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    text-decoration: none;
+  }}
+  .grid {{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }}
+  .archive-card {{
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    border-radius: 16px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }}
+  .archive-card:hover {{
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }}
+  .archive-date {{
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }}
+  .badge-today {{
+    background: var(--accent);
+    color: #09090b;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 10px;
+  }}
+  .archive-title {{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+  }}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Arhiva dana</h1>
+      <a class="btn-pill" href="/index.html">← Danas</a>
+    </header>
+    <div class="grid">
+      {kartice_arhive}
+    </div>
+  </div>
+</body>
+</html>"""
+
+with open("arhiva.html", "w", encoding="utf-8") as f:
+    f.write(arhiva_html)
+
+print(f"Uspješno generiran Focus UX i arhiva.html za {datum_hr}!")

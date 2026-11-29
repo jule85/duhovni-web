@@ -336,12 +336,6 @@ html_template = """<!DOCTYPE html>
     box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     transition: all 0.4s ease;
   }
-  .prayer-style {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(1.32rem, 4.5vw, 1.62rem);
-    line-height: 1.72;
-    font-style: italic;
-  }
   .question-list {
     list-style: none;
     display: flex;

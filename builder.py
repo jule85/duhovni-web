@@ -82,6 +82,7 @@ for pokusaj, naziv_modela in enumerate(modeli[:6], start=1):
         response = client.models.generate_content(
             model=naziv_modela,
             contents=prompt,
+            config={"response_mime_type": "application/json"},
         )
         break
     except Exception as e:

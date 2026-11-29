@@ -17,6 +17,7 @@
     --accent: #059669;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -26,16 +27,15 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: background 0.8s ease;
+    transition: background 0.6s ease;
   }
 
-  /* Ambientalna liturgijska aura */
   .aura {
     position: fixed;
     top: 50%;
     left: 50%;
-    width: 65vw;
-    height: 65vw;
+    width: 70vw;
+    height: 70vw;
     max-width: 750px;
     max-height: 750px;
     transform: translate(-50%, -50%);
@@ -45,44 +45,55 @@
     pointer-events: none;
     z-index: 0;
     animation: breathe 9s ease-in-out infinite;
-    transition: opacity 0.8s ease;
+    transition: opacity 0.6s ease;
   }
   @keyframes breathe {
     0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.14; }
     50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.24; }
   }
 
-  /* Vodič za disanje (vidljiv samo u načinu Sabranosti) */
-  .breath-guide {
+  /* FIKSNA TRAKA SABRANOSTI (uvijek vidljiva na vrhu dok skrolaš) */
+  .focus-bar {
     display: none;
-    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(6, 6, 8, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 18px;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 24px;
-    animation: fadeIn 0.8s ease forwards;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .breath-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
   .breath-ring {
-    width: 38px;
-    height: 38px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     border: 1.5px solid var(--accent);
-    box-shadow: 0 0 20px var(--accent);
+    box-shadow: 0 0 14px var(--accent);
     animation: breathCycle 12s ease-in-out infinite;
+    flex-shrink: 0;
   }
   .breath-label {
-    font-size: 11px;
-    letter-spacing: 0.22em;
+    font-size: 12px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--text);
+    opacity: 0.85;
   }
   @keyframes breathCycle {
-    0%, 100% { transform: scale(0.65); opacity: 0.45; }
-    33% { transform: scale(1.25); opacity: 1; }
-    66% { transform: scale(1.25); opacity: 0.9; }
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+    0%, 100% { transform: scale(0.68); opacity: 0.45; }
+    33% { transform: scale(1.22); opacity: 1; }
+    66% { transform: scale(1.22); opacity: 0.9; }
   }
 
   header {
@@ -91,18 +102,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 28px;
-    transition: all 0.5s ease;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    transition: opacity 0.4s ease;
   }
   .liturgy-badge {
-    font-size: 12px;
-    letter-spacing: 0.14em;
+    font-size: 11px;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--muted);
     display: flex;
     align-items: center;
-    gap: 10px;
-    transition: opacity 0.4s ease;
+    gap: 8px;
   }
   .liturgy-dot {
     width: 8px;
@@ -110,9 +122,15 @@
     border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 12px var(--accent);
+    flex-shrink: 0;
   }
-  .controls { display: flex; gap: 10px; align-items: center; }
-  select, .btn-pill {
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-pill {
     background: var(--surface);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border);
@@ -120,61 +138,54 @@
     padding: 8px 14px;
     border-radius: 999px;
     font-size: 13px;
+    text-decoration: none;
     cursor: pointer;
     transition: all 0.25s ease;
-    outline: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  select:hover, .btn-pill:hover {
-    border-color: rgba(255,255,255,0.25);
-    background: rgba(39, 39, 42, 0.8);
+  .btn-pill:hover {
+    border-color: rgba(255,255,255,0.28);
+    background: rgba(39, 39, 42, 0.85);
+  }
+  .btn-exit {
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.06);
   }
 
-  /* STANJE DUBOKE SABRANOSTI (FOCUS MODE) */
+  /* STANJE DUBOKE SABRANOSTI */
   body.focus-active {
     background: #040405;
   }
   body.focus-active .aura {
-    opacity: 0.28;
+    opacity: 0.26;
     animation-duration: 12s;
   }
-  body.focus-active .liturgy-badge,
-  body.focus-active select,
+  body.focus-active header,
   body.focus-active footer {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(8px);
+    display: none;
   }
-  body.focus-active .breath-guide {
+  body.focus-active .focus-bar {
     display: flex;
   }
   body.focus-active main {
-    max-width: 780px;
+    padding-top: 84px;
+    padding-bottom: 48px;
+    max-width: 760px;
   }
   body.focus-active .content-body {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
     backdrop-filter: none;
-    padding: 12px 0;
-    font-size: clamp(1.2rem, 2.6vw, 1.45rem);
-    line-height: 2;
-    text-align: center;
-  }
-  body.focus-active .eyebrow,
-  body.focus-active h1,
-  body.focus-active .subtitle {
-    text-align: center;
+    padding: 8px 0;
+    font-size: clamp(1.18rem, 4.2vw, 1.42rem);
+    line-height: 1.95;
   }
   body.focus-active .question-item {
-    border-left: none;
-    padding-left: 0;
-    padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-  }
-  body.focus-active #focusBtn {
-    border-color: var(--accent);
-    color: var(--text);
-    background: rgba(255,255,255,0.04);
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
   }
 
   main {
@@ -183,62 +194,60 @@
     max-width: 720px;
     width: 100%;
     margin: 0 auto;
-    padding: 20px 24px;
+    padding: 12px 18px 24px;
     flex: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    transition: max-width 0.5s ease;
   }
   .slide {
     display: none;
     width: 100%;
-    animation: revealText 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: revealText 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   .slide.active { display: block; }
   @keyframes revealText {
-    0% { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+    0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
     100% { opacity: 1; transform: translateY(0); filter: blur(0); }
   }
   .eyebrow {
-    font-size: 12px;
+    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--accent);
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     font-weight: 600;
   }
   h1 {
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-size: clamp(2rem, 7vw, 3.2rem);
     font-weight: 600;
-    line-height: 1.1;
-    margin-bottom: 10px;
+    line-height: 1.12;
+    margin-bottom: 8px;
   }
   .subtitle {
     color: var(--muted);
     font-size: 15px;
-    margin-bottom: 28px;
+    margin-bottom: 22px;
     font-style: italic;
   }
   .content-body {
-    font-size: clamp(1.05rem, 2.2vw, 1.22rem);
-    line-height: 1.85;
+    font-size: 1.1rem;
+    line-height: 1.8;
     color: #e4e4e7;
     font-weight: 300;
     background: var(--surface);
     backdrop-filter: blur(16px);
     border: 1px solid var(--border);
-    padding: 32px;
-    border-radius: 24px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
-    transition: all 0.5s ease;
+    padding: 24px 20px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    transition: all 0.4s ease;
   }
   .prayer-style {
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(1.35rem, 2.8vw, 1.65rem);
-    line-height: 1.75;
+    font-size: clamp(1.32rem, 4.5vw, 1.62rem);
+    line-height: 1.72;
     font-style: italic;
   }
   .question-list {
@@ -248,57 +257,77 @@
     gap: 18px;
   }
   .question-item {
-    padding-left: 20px;
+    padding-left: 16px;
     border-left: 2px solid var(--accent);
-    font-size: 1.1rem;
-    line-height: 1.6;
+    font-size: 1.08rem;
+    line-height: 1.65;
   }
+
   footer {
     position: relative;
     z-index: 10;
-    padding: 24px;
+    padding: 18px 18px 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 16px;
-    transition: all 0.5s ease;
   }
-  .nav-bar { display: flex; align-items: center; gap: 16px; }
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 420px;
+  }
   .nav-btn {
-    background: rgba(255,255,255,0.06);
+    flex: 1;
+    background: rgba(255,255,255,0.07);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 12px 24px;
+    padding: 14px 20px;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
   }
   .nav-btn.primary {
     background: var(--text);
     color: #09090b;
     border-color: var(--text);
   }
-  .nav-btn:hover { transform: translateY(-2px); }
+  .nav-btn:active { transform: scale(0.97); }
   .step-dots { display: flex; gap: 8px; }
   .dot {
-    width: 28px;
-    height: 3px;
+    width: 26px;
+    height: 4px;
     border-radius: 2px;
-    background: rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.16);
     cursor: pointer;
     transition: all 0.3s ease;
   }
-  .dot.active { background: var(--accent); width: 44px; }
-  @media (max-width: 600px) {
-    .content-body { padding: 22px; border-radius: 18px; }
-    header { padding: 16px; }
+  .dot.active { background: var(--accent); width: 42px; }
+
+  @media (min-width: 768px) {
+    header { padding: 22px 32px; }
+    .content-body { padding: 34px; font-size: 1.18rem; border-radius: 24px; }
+    .focus-bar { padding: 14px 32px; }
   }
 </style>
 </head>
 <body>
   <div class="aura"></div>
+
+  <!-- FIKSNA TRAKA ZA SABRANOST -->
+  <div class="focus-bar" id="focusBar">
+    <button class="btn-pill btn-exit" onclick="toggleFocus()">✕ Izađi iz sabranosti</button>
+    <div class="breath-inline">
+      <div class="breath-ring"></div>
+      <div class="breath-label" id="breathText">Udahni polako...</div>
+    </div>
+  </div>
+
   <header>
     <div class="liturgy-badge">
       <span class="liturgy-dot"></span>
@@ -306,17 +335,12 @@
     </div>
     <div class="controls">
       <button class="btn-pill" onclick="toggleFocus()" id="focusBtn">◉ Sabranost</button>
-      <a class="btn-pill" href="/index.html" style="text-decoration:none;">Danas</a>
-      <a class="btn-pill" href="/arhiva.html" style="text-decoration:none;">Arhiva</a>
+      <a class="btn-pill" href="/index.html">Danas</a>
+      <a class="btn-pill" href="/arhiva.html">Arhiva</a>
     </div>
   </header>
 
   <main>
-    <div class="breath-guide" id="breathGuide">
-      <div class="breath-ring"></div>
-      <div class="breath-label" id="breathText">Udahni polako</div>
-    </div>
-
     <section class="slide active">
       <div class="eyebrow">01 · Svetac dana</div>
       <h1>Sveti Jakov Markijski</h1>
@@ -328,7 +352,7 @@
       <div class="eyebrow">02 · Molitva dana</div>
       <h1>Tišina srca</h1>
       <div class="subtitle">Udahni polako prije nego što izgovoriš riječi</div>
-      <div class="content-body prayer-style">Gospodine Isuse Kriste, na završetku ove liturgijske godine stojim pred Tobom prepoznajući Tvoju neizmjernu vjernost u svakom trenutku moga života. Po zagovoru svetoga Jakova Markijskog, molim Te za plamen žarke ljubavi prema Tvojoj Riječi. Očisti moje srce od svake navezanosti na prolazno i daj mi hrabrosti da budem glasnik pomirenja tamo gdje vladaju razdori i gorčina. Ojačaj moju vjeru kada me sustignu sumnje i umor te učini moj duh budnim za Tvoj dolazak. Nauči me velikodušno dijeliti primljene darove sa siromasima i onima koje svijet zaboravlja. Neka Tvoj mir, koji nadilazi svaki razum, trajno nastava u meni i vodi sve moje korake prema vječnosti. Amen.</div>
+      <div class="content-body">Gospodine Isuse Kriste, na završetku ove liturgijske godine stojim pred Tobom prepoznajući Tvoju neizmjernu vjernost u svakom trenutku moga života. Po zagovoru svetoga Jakova Markijskog, molim Te za plamen žarke ljubavi prema Tvojoj Riječi. Očisti moje srce od svake navezanosti na prolazno i daj mi hrabrosti da budem glasnik pomirenja tamo gdje vladaju razdori i gorčina. Ojačaj moju vjeru kada me sustignu sumnje i umor te učini moj duh budnim za Tvoj dolazak. Nauči me velikodušno dijeliti primljene darove sa siromasima i onima koje svijet zaboravlja. Neka Tvoj mir, koji nadilazi svaki razum, trajno nastava u meni i vodi sve moje korake prema vječnosti. Amen.</div>
     </section>
 
     <section class="slide">
@@ -392,6 +416,7 @@
       slides[current].classList.add('active');
       dotsContainer.children[current].classList.add('active');
       nextBtn.textContent = current === slides.length - 1 ? 'Ispočetka ↺' : 'Dalje →';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function changeSlide(dir) { goToSlide(current + dir); }
@@ -408,12 +433,10 @@
 
     function toggleFocus() {
       const active = document.body.classList.toggle('focus-active');
-      const btn = document.getElementById('focusBtn');
       if (active) {
-        btn.textContent = '✕ Izađi iz sabranosti';
         startBreathCycle();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        btn.textContent = '◉ Sabranost';
         clearInterval(breathTimer);
       }
     }

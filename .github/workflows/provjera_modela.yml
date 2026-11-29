@@ -1,0 +1,29 @@
+name: Provjera dostupnih modela
+
+on:
+  workflow_dispatch:
+
+jobs:
+  list-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Postavi Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instaliraj Google GenAI
+        run: pip install google-genai
+
+      - name: Ispisi dostupne modele
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python -c '
+          import os
+          from google import genai
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+          for m in client.models.list():
+              if "generateContent" in (m.supported_actions or []):
+                  print(m.name.replace("models/", ""))
+          '

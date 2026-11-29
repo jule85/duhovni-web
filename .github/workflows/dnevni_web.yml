@@ -33,4 +33,4 @@ jobs:
           git config --global user.name "AI Duhovni Urednik"
           git config --global user.email "bot@noreply.github.com"
           git add index.html arhiva/
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Novi dan: $(date +'%Y-%m-%d')" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Novi dan: $(date +'%Y-%m-%d')" && git pull --rebase origin main && git push)

@@ -453,7 +453,7 @@ html_template = """<!DOCTYPE html>
       <div class="eyebrow">02 · Molitva dana</div>
       <h1>Tišina srca</h1>
       <div class="subtitle">Udahni polako prije nego što izgovoriš riječi</div>
-      <div class="content-body prayer-style">__MOLITVA_TEKST__</div>
+      <div class="content-body">__MOLITVA_TEKST__</div>
     </section>
 
     <section class="slide">

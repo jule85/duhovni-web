@@ -394,7 +394,16 @@ html_template = """<!DOCTYPE html>
     transition: all 0.3s ease;
   }
   .dot.active { background: var(--accent); width: 42px; }
-
+  .ai-disclaimer {
+    margin-top: 8px;
+    max-width: 560px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    opacity: 0.65;
+    font-weight: 300;
+  }
   @media (min-width: 768px) {
     header { padding: 22px 32px; }
     .content-body { padding: 34px; font-size: 1.18rem; border-radius: 24px; }
@@ -478,6 +487,9 @@ html_template = """<!DOCTYPE html>
       <button class="nav-btn primary" onclick="changeSlide(1)" id="nextBtn">Dalje →</button>
     </div>
     <div class="step-dots" id="dots"></div>
+    <p class="ai-disclaimer">
+      Autonomno AI generirani duhovni kutak • Sadržaj stvara umjetna inteligencija u svrhu inspiracije. AI može napraviti pogrešku; informacije nisu zamjena za osobni duhovni savjet.
+    </p>
   </footer>
 
   <script>
@@ -682,6 +694,16 @@ arhiva_html = f"""<!DOCTYPE html>
     font-size: 1.45rem;
     font-weight: 600;
   }}
+  .ai-disclaimer {
+    margin: 40px auto 0;
+    max-width: 560px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    opacity: 0.65;
+    font-weight: 300;
+  }
 </style>
 </head>
 <body>
@@ -693,6 +715,9 @@ arhiva_html = f"""<!DOCTYPE html>
     <div class="grid">
       {kartice_arhive}
     </div>
+    <footer class="ai-disclaimer">
+      Autonomno AI generirani duhovni kutak • Sadržaj stvara umjetna inteligencija u svrhu inspiracije. AI može napraviti pogrešku; informacije nisu zamjena za osobni duhovni savjet.
+    </footer>
   </div>
 </body>
 </html>"""

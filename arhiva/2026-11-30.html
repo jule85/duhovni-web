@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="datum" content="2026-11-30">
+<title>Sveti Andrija, apostol · Dnevni Fokus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: rgba(24, 24, 27, 0.58);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background 0.6s ease;
+  }
+
+  .aura {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 70vw;
+    height: 70vw;
+    max-width: 750px;
+    max-height: 750px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.16;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    animation: breathe 9s ease-in-out infinite;
+    transition: opacity 0.6s ease;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.14; }
+    50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.24; }
+  }
+
+  /* FIKSNA TRAKA SABRANOSTI (uvijek vidljiva na vrhu dok skrolaš) */
+  .focus-bar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(6, 6, 8, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 18px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .breath-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .breath-ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+    animation: breathCycle 12s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .breath-label {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text);
+    opacity: 0.85;
+  }
+  @keyframes breathCycle {
+    0%, 100% { transform: scale(0.68); opacity: 0.45; }
+    33% { transform: scale(1.22); opacity: 1; }
+    66% { transform: scale(1.22); opacity: 0.9; }
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    transition: opacity 0.4s ease;
+  }
+  .liturgy-badge {
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .liturgy-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    flex-shrink: 0;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-pill {
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-pill:hover {
+    border-color: rgba(255,255,255,0.28);
+    background: rgba(39, 39, 42, 0.85);
+  }
+  .btn-exit {
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.06);
+  }
+
+  /* STANJE DUBOKE SABRANOSTI */
+  body.focus-active {
+    background: #040405;
+  }
+  body.focus-active .aura {
+    opacity: 0.26;
+    animation-duration: 12s;
+  }
+  body.focus-active header,
+  body.focus-active footer {
+    display: none;
+  }
+  body.focus-active .focus-bar {
+    display: flex;
+  }
+  body.focus-active main {
+    padding-top: 84px;
+    padding-bottom: 48px;
+    max-width: 760px;
+  }
+  body.focus-active .content-body {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 8px 0;
+    font-size: clamp(1.18rem, 4.2vw, 1.42rem);
+    line-height: 1.95;
+  }
+  body.focus-active .question-item {
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 18px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    animation: revealText 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .slide.active { display: block; }
+  @keyframes revealText {
+    0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    font-weight: 600;
+    line-height: 1.12;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 22px;
+    font-style: italic;
+  }
+  .content-body {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #e4e4e7;
+    font-weight: 300;
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    padding: 24px 20px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    transition: all 0.4s ease;
+  }
+  .question-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .question-item {
+    padding-left: 16px;
+    border-left: 2px solid var(--accent);
+    font-size: 1.08rem;
+    line-height: 1.65;
+  }
+
+  footer {
+    position: relative;
+    z-index: 10;
+    padding: 18px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .nav-btn {
+    flex: 1;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 20px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .nav-btn.primary {
+    background: var(--text);
+    color: #09090b;
+    border-color: var(--text);
+  }
+  .nav-btn:active { transform: scale(0.97); }
+  .step-dots { display: flex; gap: 8px; }
+  .dot {
+    width: 26px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.16);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .dot.active { background: var(--accent); width: 42px; }
+
+  @media (min-width: 768px) {
+    header { padding: 22px 32px; }
+    .content-body { padding: 34px; font-size: 1.18rem; border-radius: 24px; }
+    .focus-bar { padding: 14px 32px; }
+  }
+</style>
+</head>
+<body>
+  <div class="aura"></div>
+
+  <!-- FIKSNA TRAKA ZA SABRANOST -->
+  <div class="focus-bar" id="focusBar">
+    <button class="btn-pill btn-exit" onclick="toggleFocus()">✕ Izađi iz sabranosti</button>
+    <div class="breath-inline">
+      <div class="breath-ring"></div>
+      <div class="breath-label" id="breathText">Udahni polako...</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="liturgy-badge">
+      <span class="liturgy-dot"></span>
+      <span>Došašće · 30. 11. 2026.</span>
+    </div>
+    <div class="controls">
+      <button class="btn-pill" onclick="toggleFocus()" id="focusBtn">◉ Sabranost</button>
+      <a class="btn-pill" href="/index.html">Danas</a>
+      <a class="btn-pill" href="/arhiva.html">Arhiva</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="slide active">
+      <div class="eyebrow">01 · Svetac dana</div>
+      <h1>Sveti Andrija, apostol</h1>
+      <div class="subtitle">Apostol i mučenik, I. stoljeće</div>
+      <div class="content-body">Sveti Andrija, brat Šimuna Petra i ribar iz Betsaide, nosi častan naslov prvopozvanog apostola. Najprije je bio učenik Ivana Krstitelja, no čim je čuo Ivanovo svjedočanstvo o Isusu kao Jaganjcu Božjem, bez oklijevanja je krenuo za Kristom. Provevši jedan dan s Učiteljem, njegovo je srce bilo toliko ispunjeno radošću da je odmah pohitao bratu Šimunu i doveo ga k Isusu. Upravo u tom jednostavnom, ali žarkom činu otkriva se bit Andrijina poslanja: biti most koji druge vodi do Spasitelja. Nakon silaska Duha Svetoga naviještao je evanđelje u Grčkoj i Maloj Aziji, gdje je u gradu Patrasu podnio mučeništvo na križu u obliku slova X. Prema predaji, dok su ga vezali, pozdravio je križ kao dragocjen znak Gospodinove ljubavi. Njegov život snažno nam poručuje da istinska vjera ne ostaje skrivena u tišini srca, već se spontano dijeli s najbližima kroz svjedočanstvo susreta koji mijenja život.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">02 · Molitva dana</div>
+      <h1>Tišina srca</h1>
+      <div class="subtitle">Udahni polako prije nego što izgovoriš riječi</div>
+      <div class="content-body">Gospodine Isuse Kriste, koji si na obali rijeke Jordana pogledao Andriju i pozvao ga da ostane s Tobom, pogledaj i danas u dubinu moga srca. Na početku ovoga došašća daj mi budno uho koje prepoznaje Tvoj tihi glas usred buke svakodnevice i odvažno srce koje ne odgađa odgovor na Tvoju ljubav. Često se bojim ostaviti svoje mreže sigurnosti, navika i ljudskih obzira kako bih Te slijedio u potpunosti. Po zagovoru svetog Andrije oslobodi me od straha i sebičnosti. Učini me radosnim svjedokom Tvoje blizine u mojoj obitelji i među ljudima koje danas susretnem. Neka moj život ne bude zatvoren u vlastite brige, nego neka postane skroman putokaz koji druge dovodi k Tebi, jedinom izvoru mira i spasenja. Amen.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">03 · Razmatranje</div>
+      <h1>Riječ za današnji korak</h1>
+      <div class="subtitle">Što ti Bog danas želi progovoriti kroz svakodnevicu</div>
+      <div class="content-body">Ulazeći u prve dane došašća, Crkva pred nas stavlja lik apostola Andrije i njegov trenutačni odaziv. Na Isusov poziv uz Galilejsko more, Andrija i Petar odmah ostavljaju svoje mreže i polaze za njim. Ta riječ „odmah“ otkriva zapanjujuću nutarnju slobodu. U našem svakodnevnom životu rijetko živimo tu slobodu jer nas sputavaju tisuće malih mreža: nedovršeni poslovi, potreba da sve kontroliramo, strah od tuđeg mišljenja ili navezanost na udobnost. Kada nas Bog poziva na ljubav, opraštanje ili tišinu molitve, često odgovaramo s „kasnije“, „sutra“ ili „kad završim svoje obveze“. No došašće je upravo škola nutarnje budnosti i spremnosti. Isus ne traži da odbacimo svoje dužnosti, nego da u njih unesemo novo srce koje ne robuje stvarima. Zamisli danas trenutak kad osjetiš poticaj na dobro: nazvati osamljenu osobu, prešutjeti oštru riječ, izdvojiti pet minuta za tiho sabiranje pred Bogom. Upravo u tom malom „odmah“ rađa se vjera koja mijenja svijet. Ne moramo čekati velike životne preokrete da bismo nasljedovali Krista; dovoljno je danas s povjerenjem ispustiti ono što nas koči i krenuti za Njim u jednostavnosti običnog ponedjeljka.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">04 · Krepost dana</div>
+      <h1>Raspoloživost</h1>
+      <div class="subtitle">Praktični izazov za današnji dan</div>
+      <div class="content-body">Danas uvježbaj krepost raspoloživosti kroz pravilo „prvog poticaja“. Kada te tijekom dana netko iz obitelji ili s posla zamoli za sitnu uslugu, ili kad u srcu osjetiš poticaj učiniti nešto dobro, nemoj odgađati niti tražiti izlike. Svjesno ostavi mobitel ili trenutnu zanimaciju na pet minuta i odgovori s blagim osmijehom. Uz to, uputi danas jednu kratku, iskrenu poruku ili poziv osobi koja bi se obradovala znaku pažnje, donoseći joj tako Kristovu toplinu bez velikih riječi.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">05 · Ispit savjesti</div>
+      <h1>Pogled u nutrinu</h1>
+      <div class="subtitle">Zastani na trenutak uz svako pitanje</div>
+      <div class="content-body">
+        <ul class="question-list"><li class="question-item">Jesam li danas odgađao učiniti dobro na koje me savjest poticala jer mi je bilo teško napustiti vlastitu udobnost?</li><li class="question-item">Jesam li svojim riječima, strpljenjem i ponašanjem danas nekoga približio Bogu ili ga svojom nervozom udaljio od mira?</li><li class="question-item">Koje su me „mreže“ briga i rastresenosti danas najviše odvajale od sabranosti u Božjoj prisutnosti?</li></ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">06 · Zahvala dana</div>
+      <h1>Dar koji često ne primijetimo</h1>
+      <div class="subtitle">Prepoznaj milost današnjeg trenutka</div>
+      <div class="content-body">Zahvali danas Bogu za ljude u svom životu koji su ti, poput svetog Andrije, svjedočili živu vjeru i strpljivo te dovodili bliže Kristu – za roditelje, prijatelje, svećenike i sve tihe svjedoke dobrote. Zahvali Mu iskreno i za dar ovoga novoga došašća, za nezasluženu priliku da svaki dan započneš iznova, bez obzira na jučerašnje slabosti, znajući da te Njegova milosrdna ljubav uvijek strpljivo čeka i prati.</div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="changeSlide(-1)">← Natrag</button>
+      <button class="nav-btn primary" onclick="changeSlide(1)" id="nextBtn">Dalje →</button>
+    </div>
+    <div class="step-dots" id="dots"></div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots');
+    const nextBtn = document.getElementById('nextBtn');
+    const breathText = document.getElementById('breathText');
+    let current = 0;
+    let breathTimer = null;
+
+    slides.forEach((_, idx) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (idx === 0 ? ' active' : '');
+      d.onclick = () => goToSlide(idx);
+      dotsContainer.appendChild(d);
+    });
+
+    function goToSlide(index) {
+      slides[current].classList.remove('active');
+      dotsContainer.children[current].classList.remove('active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      dotsContainer.children[current].classList.add('active');
+      nextBtn.textContent = current === slides.length - 1 ? 'Ispočetka ↺' : 'Dalje →';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(dir) { goToSlide(current + dir); }
+
+    function startBreathCycle() {
+      const faze = ['Udahni polako...', 'Zadrži tišinu...', 'Izdahni mirno...'];
+      let korak = 0;
+      breathText.textContent = faze[0];
+      breathTimer = setInterval(() => {
+        korak = (korak + 1) % faze.length;
+        breathText.textContent = faze[korak];
+      }, 4000);
+    }
+
+    function toggleFocus() {
+      const active = document.body.classList.toggle('focus-active');
+      if (active) {
+        startBreathCycle();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        clearInterval(breathTimer);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      if (e.key.toLowerCase() === 'f') toggleFocus();
+      if (e.key === 'Escape' && document.body.classList.contains('focus-active')) toggleFocus();
+    });
+  </script>
+</body>
+</html>

@@ -27,7 +27,7 @@ if os.path.exists("index.html"):
             if not rucno_pokretanje:
                 print(f"Stranica za {datum_hr} već postoji. Preskačem ponovno generiranje.")
                 exit(0)
-      else:
+        else:
             arhiva_putanja = f"arhiva/{match.group(1)}.html"
             if not os.path.exists(arhiva_putanja):
                 shutil.copy("index.html", arhiva_putanja)

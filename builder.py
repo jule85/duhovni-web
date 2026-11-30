@@ -27,8 +27,10 @@ if os.path.exists("index.html"):
             if not rucno_pokretanje:
                 print(f"Stranica za {datum_hr} već postoji. Preskačem ponovno generiranje.")
                 exit(0)
-        else:
-            shutil.copy("index.html", f"arhiva/{match.group(1)}.html")
+      else:
+            arhiva_putanja = f"arhiva/{match.group(1)}.html"
+            if not os.path.exists(arhiva_putanja):
+                shutil.copy("index.html", arhiva_putanja)
 
 # 2. Gemini API - glavni model + dinamičko otkrivanje rezervnih flash modela
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
@@ -96,7 +98,7 @@ html_template = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="datum" content="__DATUM_STR__">
-<title>__SVETAC_NASLOV__ · Dnevni Fokus</title>
+<title>__SVETAC_NASLOV__ · Dnevni duhovni kutak</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -569,8 +571,13 @@ gotov_html = html_template
 for kljuc, vrijednost in zamjene.items():
     gotov_html = gotov_html.replace(kljuc, str(vrijednost))
 
+index_html = gotov_html.replace(
+    f"<title>{podaci['svetac_naslov']} · Dnevni duhovni kutak</title>",
+    "<title>Dnevni duhovni kutak</title>"
+)
+
 with open("index.html", "w", encoding="utf-8") as f:
-    f.write(gotov_html)
+    f.write(index_html)
 
 with open(f"arhiva/{datum_str}.html", "w", encoding="utf-8") as f:
     f.write(gotov_html)
@@ -592,7 +599,7 @@ for putanja in arhivske_datoteke:
     try:
         with open(putanja, "r", encoding="utf-8") as f:
             sadrzaj = f.read()
-        t_match = re.search(r"<title>(.*?) · Dnevni Fokus</title>", sadrzaj)
+        t_match = re.search(r"<title>(.*?) · Dnevni duhovni kutak</title>", sadrzaj)
         if t_match:
             naslov = t_match.group(1)
     except Exception:
@@ -611,7 +618,7 @@ arhiva_html = f"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arhiva · Dnevni Fokus</title>
+<title>Dnevni duhovni kutak</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -694,7 +701,7 @@ arhiva_html = f"""<!DOCTYPE html>
     font-size: 1.45rem;
     font-weight: 600;
   }}
-  .ai-disclaimer {
+  .ai-disclaimer {{
     margin: 40px auto 0;
     max-width: 560px;
     text-align: center;
@@ -703,7 +710,7 @@ arhiva_html = f"""<!DOCTYPE html>
     color: var(--muted);
     opacity: 0.65;
     font-weight: 300;
-  }
+  }}
 </style>
 </head>
 <body>

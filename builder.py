@@ -41,7 +41,6 @@ modeli = [
     "gemini-3.7-flash",
     "gemini-3.6-flash",
     "gemini-4-carbon",
-    "gemini-2.5-flash",
 ]
 
 prompt = f"""

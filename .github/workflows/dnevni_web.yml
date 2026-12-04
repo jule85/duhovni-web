@@ -2,10 +2,11 @@ name: Svakodnevna obnova duhovne stranice
 
 on:
   schedule:
-    - cron: '11 0 * * *'
-    - cron: '41 0 * * *'
-    - cron: '19 1 * * *'
-    - cron: '47 2 * * *'
+    - cron: '11 4 * * *'
+    - cron: '03 5 * * *'
+    - cron: '41 5 * * *'
+    - cron: '19 6 * * *'
+    - cron: '07 7 * * *'
   workflow_dispatch:
 
 permissions:

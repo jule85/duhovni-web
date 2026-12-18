@@ -23,9 +23,8 @@ if os.path.exists("index.html"):
     match = re.search(r'<meta name="datum" content="([^"]+)">', stari_sadrzaj)
     if match:
         if match.group(1) == datum_str:
-            if not rucno_pokretanje:
-                print(f"Stranica za {datum_hr} već postoji. Preskačem ponovno generiranje.")
-                exit(0)
+            print(f"Stranica za {datum_hr} već postoji. Preskačem ponovno generiranje.")
+            exit(0)
         else:
             arhiva_putanja = f"arhiva/{match.group(1)}.html"
             if not os.path.exists(arhiva_putanja):

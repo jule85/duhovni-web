@@ -16,7 +16,6 @@ datum_hr = danas.strftime("%d. %m. %Y.")
 os.makedirs("arhiva", exist_ok=True)
 
 # Provjera je li današnja stranica već objavljena (preskače samo kod automatskog crona)
-rucno_pokretanje = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
 
 if os.path.exists("index.html"):
     with open("index.html", "r", encoding="utf-8") as f:
